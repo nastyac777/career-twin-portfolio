@@ -1,0 +1,143 @@
+---
+import LinkedInIcon from "../ui/LinkedInIcon";
+import MailIcon from "../ui/MailIcon";
+import LogoMark from "../ui/LogoMark";
+import Text from "../ui/Text";
+import { CONTACT_EMAIL, LINKEDIN_URL } from "../../site/site";
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const links = [
+  { href: "/#work", label: "Work", current: false },
+  { href: "/talk", label: "Talk to my AI", current: path === "/talk" },
+];
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="Nastya Cranley, home">
+      <LogoMark />
+      <Text variant="label" as="span">Nastya Cranley</Text>
+    </a>
+    <nav aria-label="Primary">
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-current={l.current ? "page" : undefined}>
+                <Text variant="label" as="span">
+                  {l.label}
+                </Text>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="email-link" href={`mailto:${CONTACT_EMAIL}`}>
+            <Text variant="label" as="span" className="email-text">{CONTACT_EMAIL}</Text>
+            <MailIcon />
+          </a>
+        </li>
+        <li>
+          <a
+            class="icon-link"
+            href={LINKEDIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn (opens in a new tab)"
+          >
+            <LinkedInIcon />
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    border-bottom: var(--hairline);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--header-height);
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .brand :global(.t) {
+    letter-spacing: 0.12em;
+  }
+  ul {
+    display: flex;
+    gap: var(--space-5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem; /* touch target */
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  nav a:hover :global(.t) {
+    color: var(--label);
+  }
+  nav a[aria-current="page"] {
+    border-bottom-color: var(--decor);
+  }
+  nav a :global(.email-icon) {
+    display: none;
+    fill: currentColor;
+  }
+  /* Phone: one compact row. The name hides (the logo links home) and the email becomes an icon. */
+  @media (max-width: 40rem) {
+    .brand :global(.t) {
+      display: none;
+    }
+    ul {
+      gap: var(--space-3);
+      flex-wrap: nowrap;
+    }
+    nav a :global(.email-text) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    nav a :global(.email-icon) {
+      display: block;
+    }
+    .email-link {
+      justify-content: center;
+      min-width: 2.75rem;
+    }
+  }
+  .icon-link {
+    justify-content: center;
+    min-width: 2.75rem;
+  }
+  .icon-link :global(.icon) {
+    fill: currentColor;
+  }
+  .icon-link:hover {
+    color: var(--label);
+  }
+</style>

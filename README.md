@@ -1,0 +1,41 @@
+# career-twin
+
+Public application for the Career Digital Twin (project P-005, MVP 1). **Local workspace only.** Not deployed. No remote exists yet.
+
+**All career content is synthetic or placeholder** until Nastya approves real claims. The product plan, requirements, and the agent specification live in the private `nastya-os` workspace: `plans/MVP-PLAN.md` and `docs/engineering/SPEC-TWIN-001-agent.md`.
+
+## Run
+
+```bash
+npm install        # free, local packages only
+npm run dev        # http://localhost:4321/ (local only)
+npm test           # Vitest
+npm run check      # Astro and TypeScript diagnostics
+npm run build      # static build (local)
+```
+
+Pages: `/` (landing and Twin chat), `/gallery` (every component in its states).
+
+## Stack (Astro and TypeScript are provisional, decision D26)
+
+- **Astro:** site structure, pages, SEO. **React:** the chat, evidence drawer, and other dynamic components. **TypeScript** throughout.
+- No Cloudflare adapter yet. Hosting is the intended target but nothing is configured or deployed.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/twin/` | Bundle schema and verifier, the four agent tools, the scripted A0 agent, answer validator, draft copy (`copy.ts`) |
+| `src/content/` | `fixture-bundle.json`: synthetic claims (`source: "fixture"`) |
+| `src/components/ui`, `chat`, `site`, `gallery` | Primitives, chat components, site shell, gallery |
+| `src/styles/` | Design tokens and component CSS |
+
+## Rules that this code enforces (tests in `src/**/*.test.ts`)
+
+- The public bundle is verified at build time: schema allowlist, unique and sorted IDs, recomputed hash, safe citations. A release build (`TWIN_RELEASE=1`) refuses a `fixture` bundle.
+- The agent has four read-only tools and no way to send anything. Every answer is validated: citations exist, no verification wording for owner-reported claims, no first-person career claims.
+- Nothing private belongs here: no Neo4j, Drive, Sheet, credentials, or Career OS material. `.gitignore` excludes secrets and private folders.
+
+## Not built yet
+
+Real claims and bundle builder, model-backed agent, contact flow, Playwright and axe checks, CI, secret scanning, Cloudflare deployment.

@@ -1,0 +1,50 @@
+/* TYPE: one set of text styles. Every piece of text in the product uses a .t class
+   (through the Text component). Nothing else sets font-size, weight, or family. */
+.t {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  color: var(--text);
+}
+.t--display,
+.t--h2,
+.t--h3 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+}
+.t--display {
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+.t--h2 {
+  font-size: var(--text-h2);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
+}
+.t--h3 {
+  font-size: var(--text-h3);
+  line-height: var(--leading-heading);
+}
+.t--lead {
+  font-size: var(--text-lead);
+}
+.t--body {
+  font-size: var(--text-body);
+}
+.t--small {
+  font-size: var(--text-small);
+}
+.t--label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.t--muted {
+  color: var(--text-muted);
+}

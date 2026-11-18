@@ -1,0 +1,28 @@
+/* Brand marks: logo mark and hero network graphic. Colors come from tokens only. */
+.graphic__links {
+  stroke: var(--indigo);
+  stroke-width: 1;
+  opacity: 0.32;
+  fill: none;
+}
+.node--filled {
+  fill: var(--indigo);
+}
+.node--berry {
+  fill: var(--ochre);
+}
+.node--outline {
+  fill: none;
+  stroke: var(--indigo);
+  stroke-width: 1.4;
+}
+.logo-mark__ring {
+  fill: none;
+  stroke: var(--indigo);
+  stroke-width: 1.4;
+}
+.logo-mark__link {
+  stroke: var(--indigo);
+  stroke-width: 1;
+  fill: none;
+}

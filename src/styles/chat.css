@@ -1,0 +1,243 @@
+/* Chat, evidence drawer, and panel: layout and surfaces only.
+   Text styles come from type.css, buttons and tags from primitives.css. Semantic tokens only,
+   so the same components work on the light and dark themes. */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--text);
+}
+.chat__column {
+  max-width: 48rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.chat__intro {
+  margin-top: var(--space-4);
+}
+.chat__log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.chat__log:empty {
+  display: none;
+}
+/* Keep the newest message clear of the dock when it is scrolled into view. */
+.chat__log > * {
+  scroll-margin-bottom: 11rem;
+}
+
+/* Dock: full-width bottom bar with the field and the suggested questions. */
+.chat__dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin-top: auto;
+  padding-block: var(--space-4);
+  background: var(--bg);
+}
+.chat__dock .chat__column {
+  gap: var(--space-3);
+}
+@media (max-width: 40rem) {
+  .chat__dock .suggested {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+  }
+  .chat__dock .suggested .btn {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+.chat__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Messages */
+.msg {
+  max-width: 92%;
+  animation: msg-in 220ms ease-out;
+}
+.msg[data-role="visitor"] {
+  align-self: flex-end;
+}
+.msg__who {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+.msg__bubble {
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  overflow-wrap: anywhere;
+}
+.msg__bubble .t {
+  white-space: pre-wrap;
+}
+.msg[data-role="visitor"] .msg__bubble {
+  background: var(--action);
+}
+.msg[data-role="visitor"] .msg__bubble .t {
+  color: var(--action-text);
+}
+.msg[data-role="twin"] .msg__bubble {
+  background: var(--bg-alt);
+}
+.msg__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.msg__actions {
+  margin-top: var(--space-3);
+}
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg {
+    animation: none;
+  }
+}
+
+/* Suggested questions */
+.suggested {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Composer */
+.composer {
+  display: flex;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+.composer__count {
+  margin-top: var(--space-1);
+}
+
+/* Thinking state */
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.thinking__dots span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: dot 1s infinite ease-in-out;
+}
+.thinking__dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.thinking__dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thinking__dots span {
+    animation: none;
+  }
+}
+
+/* Panel (evidence drawer, contact placeholder) */
+.panel {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(100%, 26rem);
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+  animation: panel-in 180ms ease-out;
+}
+.panel--inline {
+  position: static;
+  background: var(--bg-alt);
+  border-radius: var(--radius-md);
+  animation: none;
+  box-shadow: none;
+}
+.panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+.panel__body {
+  padding: var(--space-5);
+  overflow-y: auto;
+}
+.panel__quote {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--decor);
+  background: var(--inset);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  overflow-wrap: anywhere;
+}
+.panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+@keyframes panel-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+@media (max-width: 40rem) {
+  .msg {
+    max-width: 100%;
+  }
+  .panel {
+    top: auto;
+    width: 100%;
+    max-height: 80vh;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+}

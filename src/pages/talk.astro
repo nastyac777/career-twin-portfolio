@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import ChatPanel from "../components/chat/ChatPanel";
+import Eyebrow from "../components/ui/Eyebrow";
+import Text from "../components/ui/Text";
+import { loadBundle } from "../content/bundle";
+
+const bundle = loadBundle();
+---
+
+<Base title="Talk to my AI representative · Nastya Cranley (local preview)" footer={false}>
+  <section class="section talk" data-theme="dark" aria-labelledby="talk-heading">
+    <div class="container">
+      <div class="stack">
+        <Eyebrow tone="accent">AI Career Digital Twin</Eyebrow>
+        <Text variant="display" as="h1" id="talk-heading">Talk to my AI representative</Text>
+      </div>
+    </div>
+    <ChatPanel client:load bundle={bundle} />
+  </section>
+</Base>
+
+<style>
+  /* The page is exactly one screen tall when the chat is empty. The chat fills what is left of
+     the screen, so its dock sits at the very bottom. */
+  .talk {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--space-4);
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .talk > :global(astro-island) {
+    display: contents;
+  }
+  .talk :global(.chat) {
+    flex: 1;
+  }
+</style>

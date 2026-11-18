@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+.wrangler/
+
+# Secrets and local configuration. Never commit these (AGENTS.md section 7).
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+
+# Private material must never live in this repository (plan 4.1, 4.11)
+.local/
+drive-snapshot/
+research/
+build-records/
+
+# OS and editor noise
+.DS_Store
+*.log
+
+# Test build output
+.test-dist/

@@ -1,0 +1,216 @@
+// @vitest-environment node
+// REQ-UI-005: one dedicated Twin page, a fixed header nav, no chat on the home page.
+// These tests build the real site and inspect the HTML, so they check what a visitor receives.
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { build } from "astro";
+import { JSDOM } from "jsdom";
+import { beforeAll, describe, expect, it } from "vitest";
+import { CONTACT_EMAIL, LINKEDIN_URL } from "./site";
+
+const root = path.resolve(__dirname, "../..");
+const out = path.join(root, ".test-dist");
+
+function page(file: string): Document {
+  // A missing page is an empty document, so each test fails for its own reason.
+  let html = "";
+  try {
+    html = readFileSync(path.join(out, file), "utf8");
+  } catch {
+    html = "<!doctype html><title>missing page</title>";
+  }
+  return new JSDOM(html).window.document;
+}
+
+let home: Document;
+let talk: Document;
+
+beforeAll(async () => {
+  delete process.env.TWIN_RELEASE;
+  await build({ root, outDir: out, logLevel: "silent" });
+  home = page("index.html");
+  talk = page("talk/index.html");
+}, 120_000);
+
+function navItems(doc: Document) {
+  return [...doc.querySelectorAll('nav[aria-label="Primary"] a')].map((a) => ({
+    name: (a.getAttribute("aria-label") ?? a.textContent ?? "").trim(),
+    href: a.getAttribute("href"),
+    current: a.getAttribute("aria-current"),
+    target: a.getAttribute("target"),
+    rel: a.getAttribute("rel"),
+  }));
+}
+
+describe.each([
+  ["home", () => home],
+  ["talk", () => talk],
+])("header nav on %s", (_name, get) => {
+  it("has exactly Work, Talk to my AI, the email, and LinkedIn", () => {
+    expect(navItems(get()).map((i) => i.name)).toEqual([
+      "Work",
+      "Talk to my AI",
+      CONTACT_EMAIL,
+      "LinkedIn (opens in a new tab)",
+    ]);
+  });
+
+  it("points each item at the right place", () => {
+    const [work, talkLink, email, linkedin] = navItems(get());
+    expect(work.href).toBe("/#work");
+    expect(talkLink.href).toBe("/talk");
+    expect(email.href).toBe(`mailto:${CONTACT_EMAIL}`);
+    expect(linkedin.href).toBe(LINKEDIN_URL);
+    expect(linkedin.href).toMatch(/^https:\/\/www\.linkedin\.com\//);
+  });
+
+  it("opens LinkedIn in a new tab safely", () => {
+    const linkedin = navItems(get())[3];
+    expect(linkedin.target).toBe("_blank");
+    expect(linkedin.rel).toContain("noopener");
+    expect(linkedin.rel).toContain("noreferrer");
+  });
+
+  it("gives the email link a mail icon and readable text, so it can shrink to an icon on a phone", () => {
+    const link = get().querySelector(`nav a[href="mailto:${CONTACT_EMAIL}"]`)!;
+    expect(link.querySelector(".email-text")?.textContent).toBe(CONTACT_EMAIL);
+    const svg = link.querySelector("svg.email-icon");
+    expect(svg?.getAttribute("aria-hidden")).toBe("true");
+    expect(svg!.outerHTML).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
+  });
+
+  it("has no retired items (Expertise, Contact, AI Twin)", () => {
+    const names = navItems(get()).map((i) => i.name);
+    for (const gone of ["Expertise", "Contact", "AI Twin"]) expect(names).not.toContain(gone);
+  });
+
+  it("draws the LinkedIn icon as a decorative SVG with no color literal", () => {
+    const svg = get().querySelector('nav a[href^="https://www.linkedin.com"] svg');
+    expect(svg).not.toBeNull();
+    expect(svg!.getAttribute("aria-hidden")).toBe("true");
+    expect(svg!.outerHTML).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
+  });
+});
+
+describe("current page marking", () => {
+  it("marks Talk to my AI as the current page on /talk only", () => {
+    expect(navItems(talk)[1].current).toBe("page");
+    expect(navItems(home)[1].current).toBeNull();
+  });
+});
+
+describe("home page", () => {
+  it("has no chat and no Twin section", () => {
+    expect(home.querySelector("#ai-twin")).toBeNull();
+    expect(home.querySelector("input.field")).toBeNull();
+    expect(home.querySelector('[role="log"]')).toBeNull();
+    expect(home.querySelector("astro-island")).toBeNull();
+  });
+
+  it("sends the hero button to /talk", () => {
+    const btn = [...home.querySelectorAll("a")].find((a) => /ask my ai representative/i.test(a.textContent ?? ""));
+    expect(btn?.getAttribute("href")).toBe("/talk");
+  });
+
+  it("keeps the Work section the nav points to, directly after the hero", () => {
+    const sections = [...home.querySelectorAll("main > section")].map((s) => s.id);
+    expect(sections[1]).toBe("work");
+  });
+});
+
+describe("/talk page", () => {
+  it("has the Twin heading as the page's only h1", () => {
+    const h1s = [...talk.querySelectorAll("h1")];
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0].textContent).toBe("Talk to my AI representative");
+  });
+
+  it("puts the AI Career Digital Twin label above it, on the dark theme", () => {
+    const section = talk.querySelector('main section[data-theme="dark"]');
+    expect(section).not.toBeNull();
+    expect(section!.textContent).toMatch(/AI Career Digital Twin/);
+  });
+
+  it("has exactly one chat, with the field and suggestions in a bottom dock", () => {
+    expect(talk.querySelectorAll("input.field")).toHaveLength(1);
+    expect(talk.querySelectorAll('[role="log"]')).toHaveLength(1);
+    const chat = talk.querySelector("section.chat")!;
+    const dock = chat.querySelector(".chat__dock");
+    expect(dock).not.toBeNull();
+    // The dock is the last thing in the chat, so it sits below the conversation.
+    expect(chat.lastElementChild).toBe(dock);
+    expect(dock!.querySelector("input.field")).not.toBeNull();
+    expect(dock!.querySelector("button[type=submit]")?.textContent).toBe("Send");
+    const parts = [...dock!.querySelectorAll(".composer, .suggested")].map((el) => (el.matches(".composer") ? "field" : "pills"));
+    expect(parts).toEqual(["field", "pills"]);
+    // Everything else is above the dock.
+    expect(dock!.contains(chat.querySelector(".chat__intro"))).toBe(false);
+    expect(dock!.contains(chat.querySelector('[role="log"]'))).toBe(false);
+    expect(chat.querySelector(".chat__intro")!.textContent).toMatch(/I'm an AI assistant that represents Nastya/);
+  });
+
+  it("has no site footer under the dock, so the dock is the bottom of the page", () => {
+    expect(talk.querySelector(".site-footer")).toBeNull();
+    expect(home.querySelector(".site-footer")).not.toBeNull();
+  });
+
+  it("is a preview page like the rest (noindex, preview banner)", () => {
+    expect(talk.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("noindex");
+    expect(talk.body.textContent).toMatch(/not claim-approved/i);
+  });
+});
+
+// REQ-UI-006: stickiness is CSS, so it is checked in the built stylesheet. How it looks while
+// scrolling is judged in the browser (review), not claimed as a test result.
+describe("sticky layout (built CSS)", () => {
+  let css = "";
+  beforeAll(() => {
+    const dir = path.join(out, "_astro");
+    css = readdirSync(dir)
+      .filter((f) => f.endsWith(".css"))
+      .map((f) => readFileSync(path.join(dir, f), "utf8"))
+      .join("\n");
+  });
+  const rule = (selector: RegExp) => {
+    const m = css.match(new RegExp(selector.source + "[^{]*\\{([^}]*)\\}"));
+    return m?.[1] ?? "";
+  };
+
+  it("keeps the header at the top", () => {
+    const r = rule(/\.site-header/);
+    expect(r).toMatch(/position:\s*sticky/);
+    expect(r).toMatch(/top:\s*0/);
+    expect(r).toMatch(/z-index:/);
+  });
+
+  it("keeps the sticky header to one compact row on a phone (email becomes an icon, name hides)", () => {
+    expect(css).toMatch(/@media\s*\((?:max-width:\s*40rem|width\s*<=\s*40rem)\)[^@]*\.email-text[^{]*\{[^}]*(display:\s*none|clip)/);
+    expect(css).toMatch(/\.email-icon[^{]*\{[^}]*display:\s*none/);
+  });
+
+  it("makes the page exactly one screen tall when the chat is empty (no stray scroll, no footer gap)", () => {
+    expect(rule(/(?:^|[},\n])body/)).toMatch(/min-height:\s*100dvh/);
+    expect(rule(/(?:^|[},\n])body/)).toMatch(/display:\s*flex/);
+    expect(rule(/\.talk/)).not.toMatch(/calc\(100dvh/);
+  });
+
+  it("keeps in-page links clear of the sticky header", () => {
+    expect(css).toMatch(/scroll-padding-top:/);
+  });
+
+  it("fixes the chat dock to the bottom of the viewport with a solid background", () => {
+    const r = rule(/\.chat__dock/);
+    expect(r).toMatch(/position:\s*sticky/);
+    expect(r).toMatch(/bottom:\s*0/);
+    expect(r).toMatch(/background:\s*var\(--bg\)/);
+    expect(r).toMatch(/z-index:/);
+  });
+
+  it("lets the suggestions scroll sideways on a phone instead of filling the screen", () => {
+    expect(css).toMatch(/\.chat__dock\s+\.suggested[^{]*\{[^}]*overflow-x:\s*auto/);
+  });
+
+  it("keeps the newest answer clear of the dock when scrolled into view", () => {
+    expect(css).toMatch(/scroll-margin-bottom:/);
+  });
+});

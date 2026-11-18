@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "bundle_version": "b1-a8e141fa7849",
+  "content_hash": "a8e141fa7849f8b88ea1165bb6303e26bd4e61d8f144a20be188084268735a09",
+  "source": "fixture",
+  "claims": [
+    {
+      "id": "CLM-901",
+      "text": "[Synthetic] Nastya led the documentation program for a fictional product called ExampleApp.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": null
+    },
+    {
+      "id": "CLM-902",
+      "text": "[Synthetic] Nastya published a case study describing how an example knowledge base was restructured.",
+      "evidence_status": "verified",
+      "confidence": "high",
+      "citation": { "url": "https://example.test/case-study" }
+    },
+    {
+      "id": "CLM-903",
+      "text": "[Synthetic] Nastya has used example graph databases in a prototype project.",
+      "evidence_status": "owner-reported",
+      "confidence": "low",
+      "citation": null
+    },
+    {
+      "id": "CLM-904",
+      "text": "[Synthetic] Nastya designed an example taxonomy for a fictional documentation portal.",
+      "evidence_status": "verified",
+      "confidence": "medium",
+      "citation": { "url": "https://example.test/taxonomy" }
+    },
+    {
+      "id": "CLM-905",
+      "text": "[Synthetic] Nastya presented an example talk about AI-assisted documentation workflows.",
+      "evidence_status": "owner-reported",
+      "confidence": "high",
+      "citation": { "url": "https://example.test/talk" }
+    },
+    {
+      "id": "CLM-906",
+      "text": "[Synthetic] Nastya works with engineers and product managers in example cross-functional teams.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": null
+    },
+    {
+      "id": "CLM-907",
+      "text": "[Synthetic] Nastya prefers evidence-based decisions and records them in short decision notes.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": null
+    },
+    {
+      "id": "CLM-908",
+      "text": "[Synthetic] Nastya introduced an example review checklist that reduced rework in a fictional team.",
+      "evidence_status": "owner-reported",
+      "confidence": "low",
+      "citation": null
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+---
+import Button from "../ui/Button";
+import Eyebrow from "../ui/Eyebrow";
+import HeroGraphic from "../ui/HeroGraphic";
+import Text from "../ui/Text";
+---
+
+<section class="section hero" aria-labelledby="hero-heading">
+  <div class="container hero__inner">
+    <div class="hero__copy stack">
+      <Eyebrow>AI Documentation &amp; Knowledge Systems Architect</Eyebrow>
+      <Text variant="display" id="hero-heading">
+        I turn complex domains into systems that people and AI can understand and use.
+      </Text>
+      <Text variant="body" muted class="hero__lead">
+        Nastya Cranley is a technology professional with roughly 13 years of experience in complex
+        enterprise software. She organizes knowledge, closes gaps, and builds the documentation and
+        decision systems that make information usable by people — and by AI.
+      </Text>
+      <div class="cluster hero__cta">
+        <Button href="#work">Explore My Work →</Button>
+        <Button href="/talk" variant="secondary">Ask My AI Representative</Button>
+      </div>
+    </div>
+    <div class="hero__art">
+      <HeroGraphic size={300} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--space-8);
+  }
+  .hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+  .hero__copy :global(.t--display) {
+    max-width: 12em;
+  }
+  .hero__lead {
+    max-width: 28rem;
+  }
+  .hero__cta {
+    margin-top: var(--space-5);
+  }
+  .hero__art {
+    display: flex;
+    justify-content: center;
+  }
+  @media (max-width: 56rem) {
+    .hero {
+      padding-block: var(--space-7);
+    }
+    .hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero__art {
+      justify-content: flex-start;
+    }
+  }
+</style>

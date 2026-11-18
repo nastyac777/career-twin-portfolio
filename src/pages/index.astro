@@ -1,0 +1,73 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/site/Hero.astro";
+import Card from "../components/ui/Card";
+import Eyebrow from "../components/ui/Eyebrow";
+import Tag from "../components/ui/Tag";
+import Text from "../components/ui/Text";
+
+const work = [
+  ["Work item one", "Placeholder: a short description, with approved evidence on the real site."],
+  ["Work item two", "Placeholder: a second item. Themes are chosen with Nastya (task 0.14)."],
+  ["Work item three", "Placeholder: a third item. Case studies link from here in a later slice."],
+];
+---
+
+<Base title="Nastya Cranley · Career Digital Twin (local preview)">
+  <Hero />
+
+  <section id="work" class="section section--alt" aria-labelledby="work-heading">
+    <div class="container stack">
+      <Eyebrow>Work</Eyebrow>
+      <Text variant="h2" id="work-heading">Selected work</Text>
+      <div class="grid">
+        {
+          work.map(([title, body]) => (
+            <Card>
+              <div class="stack">
+                <Tag tone="dashed">Placeholder</Tag>
+                <Text variant="h3">{title}</Text>
+                <Text variant="body" muted>
+                  {body}
+                </Text>
+              </div>
+            </Card>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="expertise" class="section" aria-labelledby="expertise-heading">
+    <div class="container stack">
+      <Eyebrow>Expertise</Eyebrow>
+      <Text variant="h2" id="expertise-heading">Capabilities</Text>
+      <Text variant="body" muted class="measure">
+        Placeholder. Capabilities and the evidence behind each one arrive in a later slice.
+      </Text>
+    </div>
+  </section>
+
+  <section id="contact" class="section section--alt" aria-labelledby="contact-heading">
+    <div class="container stack">
+      <Eyebrow>Contact</Eyebrow>
+      <Text variant="h2" id="contact-heading">Get in touch</Text>
+      <Text variant="body" muted class="measure">
+        Placeholder. The contact form is built in a later slice. You will write the message yourself,
+        review it, and send it. The AI representative never sends anything for you.
+      </Text>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-4);
+  }
+  .measure {
+    max-width: var(--measure);
+  }
+</style>
