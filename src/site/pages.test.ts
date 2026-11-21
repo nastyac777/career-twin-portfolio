@@ -24,12 +24,14 @@ function page(file: string): Document {
 
 let home: Document;
 let talk: Document;
+let gallery: Document;
 
 beforeAll(async () => {
   delete process.env.TWIN_RELEASE;
   await build({ root, outDir: out, logLevel: "silent" });
   home = page("index.html");
   talk = page("talk/index.html");
+  gallery = page("gallery/index.html");
 }, 120_000);
 
 function navItems(doc: Document) {
@@ -154,9 +156,27 @@ describe("/talk page", () => {
     expect(home.querySelector(".site-footer")).not.toBeNull();
   });
 
-  it("is a preview page like the rest (noindex, preview banner)", () => {
+  it("is a local preview (noindex) and the chat payload is the approved bundle, not the fixture", () => {
     expect(talk.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("noindex");
-    expect(talk.body.textContent).toMatch(/not claim-approved/i);
+    expect(talk.body.textContent).toMatch(/Local preview/);
+    expect(talk.body.textContent).toMatch(/approved claims/);
+    expect(talk.body.textContent).toMatch(/b1-72c4df500550/);
+    expect(talk.body.textContent).toMatch(/What did Nastya do at Seagen\?/);
+    const props = talk.querySelector("astro-island")?.getAttribute("props") ?? "";
+    expect(props).toContain("CLM-003");
+    expect(props).toContain("CLM-011");
+    expect(props).toContain("CLM-013");
+    expect(props).toContain("CLM-018");
+    expect(props).toContain("CLM-019");
+    expect(props).not.toMatch(/CLM-901|CLM-001|CLM-015|ExampleApp|\[Synthetic\]/);
+  });
+});
+
+describe("component gallery", () => {
+  it("still reviews the synthetic evidence states, separate from the visitor chat", () => {
+    expect(gallery.body.textContent).toContain("CLM-901");
+    expect(gallery.body.textContent).toMatch(/Synthetic example/);
+    expect(gallery.body.textContent).not.toContain("CLM-003");
   });
 });
 

@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "bundle_version": "b1-72c4df500550",
+  "content_hash": "72c4df500550a465ead541580a0ffcdaeb9516188c9fd8765edb1a8360ca802b",
+  "source": "registry",
+  "claims": [
+    {
+      "id": "CLM-003",
+      "text": "At Seagen (now part of Pfizer), Nastya worked as a Senior Systems Designer and Human-Centered Design Lead on a Power BI report design system.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": {
+        "url": "https://www.nastyacranley.com/seagen-new.html"
+      }
+    },
+    {
+      "id": "CLM-004",
+      "text": "At Seagen, Power BI reports presented significant usability challenges. Dense, overcrowded layouts, inconsistent information structures, and limited application of user-centered design principles made reports difficult to navigate, interpret, and learn. Users faced steep learning curves, while teams invested substantial effort in training, onboarding, and developing reports. The reporting design-system initiative aimed to improve usability, establish predictable interaction patterns, and enable more consistent and scalable report creation.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": {
+        "url": "https://www.nastyacranley.com/seagen-new.html"
+      }
+    },
+    {
+      "id": "CLM-005",
+      "text": "At Seagen, Nastya audited 35+ high-density Power BI reports to identify recurring structures, interaction patterns, and variations in how similar reporting needs were addressed. The audit informed the identification, classification, and organization of reusable components, establishing the foundation for the reporting design system's component architecture.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": {
+        "url": "https://www.nastyacranley.com/seagen-new.html"
+      }
+    },
+    {
+      "id": "CLM-006",
+      "text": "The Seagen reporting environment Nastya worked within included more than 1,000 Power BI reports, creating a need for scalable design standards, reusable components, and consistent report-development practices.",
+      "evidence_status": "owner-reported",
+      "confidence": "low",
+      "citation": {
+        "url": "https://www.nastyacranley.com"
+      }
+    },
+    {
+      "id": "CLM-007",
+      "text": "At Seagen, Nastya designed the architecture, standards, and implementation guidance for a governed Power BI reporting design system. She defined reusable component specifications, layout grids, report templates, interaction and reuse rules, quality-assurance criteria, and governance principles for Power BI themes. She also organized the supporting documentation, onboarding guidance, and detailed engineering handoffs needed to implement and maintain the system.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": {
+        "url": "https://www.nastyacranley.com/seagen-new.html"
+      }
+    },
+    {
+      "id": "CLM-008",
+      "text": "At RedSail Technologies, Nastya worked in a senior UX design capacity on AXYS, a long-term-care pharmacy management platform, joining early in its development. Her responsibilities extended across user research, information architecture, requirements and workflow analysis, documentation, design-system development, and cross-functional collaboration. She helped establish shared design practices, reusable components, and documentation that supported product and engineering teams.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": {
+        "url": "https://www.nastyacranley.com/axys-systems.html"
+      }
+    },
+    {
+      "id": "CLM-009",
+      "text": "For AXYS, a complex pharmacy management platform with more than 300 pages, Nastya developed an information architecture that organized interconnected workflows, page types, and navigation patterns across multiple user roles. Her approach combined field research, workflow analysis, card sorting, prototyping, and usability testing. The resulting design was intended to support multitasking, reduce learning complexity, accommodate different operational responsibilities, and provide a scalable structure for continued product development. The architecture also helped teams communicate and coordinate implementation as the platform evolved.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": {
+        "url": "https://www.nastyacranley.com/axys-systems.html"
+      }
+    },
+    {
+      "id": "CLM-011",
+      "text": "At RedSail Technologies, Nastya trained 10+ Product Analysts to translate complex business requirements into consistent, intuitive user interfaces using reusable design components, interaction patterns, and established UX principles. By equipping analysts with practical design knowledge and shared standards, she enabled them to make informed product design decisions independently, reducing their reliance on direct designer involvement and supporting scalable cross-functional collaboration.",
+      "evidence_status": "owner-reported",
+      "confidence": "low",
+      "citation": null
+    },
+    {
+      "id": "CLM-013",
+      "text": "Nastya has been developing ElysHub since 2024. The project began with domain research, exploration, information organization, and modeling of horticultural knowledge and requirements. In September 2025, she expanded her use of AI-assisted development tools, including Cursor, to support the implementation of the platform. Her work has evolved from early domain exploration into product development, knowledge architecture, documentation systems, and AI-assisted engineering workflows.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": null
+    },
+    {
+      "id": "CLM-014",
+      "text": "Nastya's working philosophy emphasizes clear sources of truth, human-centered design, explicit ownership boundaries, scalable architecture, and documentation that enables teams to work independently. She believes that important decisions should become reusable organizational knowledge, and that user needs, domain constraints, and system relationships should inform architecture throughout development.",
+      "evidence_status": "owner-reported",
+      "confidence": "high",
+      "citation": {
+        "url": "https://www.nastyacranley.com"
+      }
+    },
+    {
+      "id": "CLM-016",
+      "text": "While developing Seagen's Power BI reporting design system, Nastya conducted a comparative component analysis of existing Seagen reports and Numerro, a commercial Power BI design system. By examining how similar reporting needs were addressed across both systems, she identified reusable design patterns, evaluated alternative approaches, and informed component architecture and design decisions for Seagen's reporting environment.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": {
+        "url": "https://www.nastyacranley.com/seagen-new.html"
+      }
+    },
+    {
+      "id": "CLM-017",
+      "text": "Nastya approaches complex problems by moving between detailed analysis and system-level understanding. She examines workflows, relationships, dependencies, ownership boundaries, and user needs to identify gaps, bottlenecks, and opportunities for improvement. Her methods combine human-centered research, information architecture, component-driven design, documentation, and scalability considerations throughout the development process.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": {
+        "url": "https://www.nastyacranley.com"
+      }
+    },
+    {
+      "id": "CLM-018",
+      "text": "ElysHub is an intelligent horticulture decision-support platform designed to help growers understand plant needs and their growing environment to make informed growing decisions. It brings together horticultural knowledge, environmental conditions, plant observations, and growing activities to support more consistent, context-aware plant care and experimentation.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": null
+    },
+    {
+      "id": "CLM-019",
+      "text": "Nastya founded ElysHub and leads its product vision, knowledge and system architecture, requirements modeling, documentation governance, and user experience. She directs AI-assisted implementation through structured specifications, explicit system boundaries, and iterative validation of implementation against documented product and domain requirements.",
+      "evidence_status": "owner-reported",
+      "confidence": "medium",
+      "citation": null
+    }
+  ]
+}

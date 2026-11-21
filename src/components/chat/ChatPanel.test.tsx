@@ -102,12 +102,12 @@ describe("ChatPanel: suggestions stay under the field", () => {
 describe("ChatPanel: asking questions", () => {
   it("clicking a starter shows the visitor message, then a cited answer, then related follow-ups", async () => {
     const user = setup();
-    const starter = screen.getByRole("button", { name: "What has Nastya done in documentation leadership?" });
+    const starter = screen.getByRole("button", { name: "How does Nastya work with engineers and product teams?" });
     await user.click(starter);
     const log = screen.getByRole("log");
     expect(await within(log).findByText(/Nastya reports this in her own account/)).toBeInTheDocument();
-    expect(within(log).getByText("What has Nastya done in documentation leadership?")).toBeInTheDocument();
-    expect(within(log).getByRole("button", { name: /evidence for claim CLM-901/i })).toBeInTheDocument();
+    expect(within(log).getByText("How does Nastya work with engineers and product teams?")).toBeInTheDocument();
+    expect(within(log).getByRole("button", { name: /evidence for claim CLM-906/i })).toBeInTheDocument();
     // The starter group is replaced by follow-ups, in the dock (see the placement tests below).
     expect(screen.getAllByRole("group", { name: /suggested questions/i })).toHaveLength(1);
   });

@@ -3,6 +3,7 @@ import {
   getClaim,
   isAnswerable,
   offerContact,
+  quoteClaims,
   retrieve,
   searchClaims,
   suggestQuestions,
@@ -129,9 +130,20 @@ function lastTwinAnswer(history: Turn[]): TwinAnswer | undefined {
 export function createScriptedAgent(bundle: Bundle): Agent {
   const starters = (limit = 3, exclude: string[] = []) => suggestQuestions(bundle, { limit, exclude });
 
+  function withinLimit(claims: Claim[], intro: string | null, tail: string | null): Claim[] {
+    const kept: Claim[] = [];
+    for (const claim of claims) {
+      const text = [intro, ...[...kept, claim].map(formatClaim), tail].filter(Boolean).join(" ");
+      if (text.length > MAX_TEXT && kept.length > 0) break;
+      kept.push(claim);
+    }
+    return kept;
+  }
+
   function answerFrom(claims: Claim[], intro: string | null, tail: string | null): TwinAnswer {
-    const text = [intro, ...claims.map(formatClaim), tail].filter(Boolean).join(" ");
-    const citations = claims.map((c) => c.id);
+    const quoted = withinLimit(claims, intro, tail);
+    const text = [intro, ...quoted.map(formatClaim), tail].filter(Boolean).join(" ");
+    const citations = quoted.map((c) => c.id);
     return a({ kind: "answer", text, citations, followUps: starters(3, citations) });
   }
 
@@ -199,7 +211,7 @@ export function createScriptedAgent(bundle: Bundle): Agent {
     }
     if (MORE.test(m)) return more(history);
     if (FIT.test(m)) {
-      const top = searchClaims(bundle, m, 2);
+      const top = quoteClaims(bundle, m);
       if (top.length === 0) return uncertain(`${COPY.fitNone} ${COPY.fitContact}`);
       return answerFrom(top, COPY.fitIntro, COPY.fitContact);
     }
@@ -208,11 +220,8 @@ export function createScriptedAgent(bundle: Bundle): Agent {
 
     const r = retrieve(bundle, m);
     if (r.scored.length === 0 || r.coverage < 0.5) return uncertain();
-    const topScore = r.scored[0]!.score;
-    const claims = r.scored
-      .filter((s) => s.score === topScore)
-      .slice(0, 2)
-      .map((s) => s.claim);
+    const claims = quoteClaims(bundle, m);
+    if (claims.length === 0) return uncertain();
     return answerFrom(claims, null, r.coverage < 1 ? COPY.partial : null);
   }
 

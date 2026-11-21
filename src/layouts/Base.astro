@@ -35,7 +35,7 @@ const FONTS_URL =
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    {bundle.source === "fixture" && <PreviewBanner bundleVersion={bundle.bundle_version} />}
+    <PreviewBanner bundleVersion={bundle.bundle_version} />
     <SiteHeader />
     <main id="main">
       <slot />

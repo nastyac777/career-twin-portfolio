@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Career Digital Twin public application (MVP 1). Local workspace. Synthetic content only until claims are approved.",
+  "description": "Career Digital Twin public application (MVP 1). Local workspace. Chat uses the approved public claims bundle. Not deployed.",
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",

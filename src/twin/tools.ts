@@ -20,19 +20,25 @@ const STOPWORDS = new Set(
   ).split(" "),
 );
 
-/** Light stemmer: drop a trailing "s", then keep the first five characters. Crude on purpose. */
+/**
+ * Light stemmer. Plural, -ed, and -ing only. It does not chop words to five letters:
+ * that made "informed" look like "information".
+ */
 function stem(token: string): string {
   let t = token;
+  if (t.length > 4 && t.endsWith("ing")) t = t.slice(0, -3);
+  else if (t.length > 4 && t.endsWith("ed")) t = t.slice(0, -2);
   if (t.length > 3 && t.endsWith("s") && !t.endsWith("ss")) t = t.slice(0, -1);
-  return t.slice(0, 5);
+  return t;
 }
 
 const SYNONYMS: Record<string, string[]> = {
-  leade: ["led", "lead"],
-  lead: ["led"],
-  led: ["lead"],
-  write: ["docum"],
-  writi: ["docum"],
+  leadership: ["lead", "led"],
+  lead: ["led", "leadership"],
+  led: ["lead", "leadership"],
+  writing: ["documentation", "document"],
+  write: ["documentation", "document"],
+  writer: ["writing", "documentation", "document"],
 };
 
 function tokenize(text: string): string[] {
@@ -48,28 +54,115 @@ export interface Scored {
   score: number;
 }
 export interface Retrieval {
-  scored: Scored[]; // best first, ties by id
+  scored: Scored[]; // best relevance first; id is only the final tie-break
   contentTokens: number;
   coverage: number; // matched query tokens / content tokens for the best claim, 0 to 1
 }
 
-/** Deterministic keyword retrieval over the bundle. Internal helper behind `search_claims`. */
+/** A further claim is quoted only when it scores at least this fraction of the best claim. */
+export const ANSWER_SCORE_RATIO = 0.65;
+/** The scripted answer stops at three claims even when more are this close. */
+export const MAX_ANSWER_CLAIMS = 3;
+/** A later claim must add this many stems the earlier quotes do not already contain. */
+export const ANSWER_MIN_NEW_STEMS = 4;
+/** The model may see a wider shortlist than the scripted answer quotes. */
+export const MODEL_SCORE_RATIO = 0.5;
+const PHRASE_BONUS = 0.35;
+
+function variants(stemmed: string): string[] {
+  return [stemmed, ...(SYNONYMS[stemmed] ?? [])];
+}
+
+function idf(df: number, documents: number): number {
+  return Math.log(1 + (documents - df + 0.5) / (df + 0.5));
+}
+
+/**
+ * Deterministic relevance over the bundle. BM25 plus a bonus when the query's
+ * own word pair appears in the claim. Not an embedding and not a model call.
+ */
 export function retrieve(bundle: Bundle, query: string): Retrieval {
-  const queryStems = [...new Set(tokenize(query).map(stem))];
-  if (queryStems.length === 0) return { scored: [], contentTokens: 0, coverage: 0 };
+  const queryStems = tokenize(query).map(stem);
+  const unique = [...new Set(queryStems)];
+  if (unique.length === 0) return { scored: [], contentTokens: 0, coverage: 0 };
+  const docs = bundle.claims.map((claim) => ({ claim, stems: tokenize(claim.text).map(stem) }));
+  const documents = docs.length;
+  const average = docs.reduce((sum, doc) => sum + doc.stems.length, 0) / documents || 1;
+  const df = new Map<string, number>();
+  for (const doc of docs) {
+    for (const token of new Set(doc.stems)) df.set(token, (df.get(token) ?? 0) + 1);
+  }
+  const k1 = 1.2;
+  const b = 0.75;
   const scored: Scored[] = [];
-  for (const claim of bundle.claims) {
-    const claimStems = new Set(tokenize(claim.text).map(stem));
+  for (const doc of docs) {
+    const tf = new Map<string, number>();
+    for (const token of doc.stems) tf.set(token, (tf.get(token) ?? 0) + 1);
     let score = 0;
-    for (const q of queryStems) {
-      const variants = [q, ...(SYNONYMS[q] ?? [])];
-      if (variants.some((v) => claimStems.has(v))) score += 1;
+    let matched = 0;
+    for (const q of unique) {
+      const hit = variants(q).find((variant) => tf.has(variant));
+      if (!hit) continue;
+      matched += 1;
+      const f = tf.get(hit)!;
+      const weight = idf(df.get(hit) ?? 0, documents);
+      const length = 1 - b + (b * doc.stems.length) / average;
+      score += (weight * (f * (k1 + 1))) / (f + k1 * length);
     }
-    if (score > 0) scored.push({ claim, score });
+    const pairs = unique.slice(1).map((token, i) => [unique[i]!, token] as const);
+    for (const [left, right] of pairs) {
+      for (let i = 0; i < doc.stems.length - 1; i += 1) {
+        if (variants(left).includes(doc.stems[i]!) && variants(right).includes(doc.stems[i + 1]!)) {
+          score += PHRASE_BONUS;
+        }
+      }
+    }
+    if (matched > 0) scored.push({ claim: doc.claim, score });
   }
   scored.sort((a, b) => b.score - a.score || a.claim.id.localeCompare(b.claim.id));
-  const best = scored[0]?.score ?? 0;
-  return { scored, contentTokens: queryStems.length, coverage: best / queryStems.length };
+  const best = scored[0];
+  const bestMatched = best
+    ? unique.filter((q) => variants(q).some((v) => tokenize(best.claim.text).map(stem).includes(v))).length
+    : 0;
+  return { scored, contentTokens: unique.length, coverage: bestMatched / unique.length };
+}
+
+/**
+ * Claims the scripted answer may quote. The best claim is always included.
+ * Each later claim must stay close to that score and add wording the earlier
+ * quotes do not already contain. Weak matches are not added to fill the cap.
+ */
+export function quoteClaims(bundle: Bundle, query: string): Claim[] {
+  const found = retrieve(bundle, query);
+  const best = found.scored[0]?.score ?? 0;
+  if (best <= 0) return [];
+  const picked: { claim: Claim; stems: Set<string> }[] = [];
+  for (const item of found.scored) {
+    if (picked.length >= MAX_ANSWER_CLAIMS) break;
+    if (item.score < best * ANSWER_SCORE_RATIO) break;
+    const stems = new Set(tokenize(item.claim.text).map(stem));
+    if (picked.length > 0) {
+      let fresh = 0;
+      for (const token of stems) {
+        if (!picked.some((entry) => entry.stems.has(token))) fresh += 1;
+      }
+      if (fresh < ANSWER_MIN_NEW_STEMS) continue;
+    }
+    picked.push({ claim: item.claim, stems });
+  }
+  return picked.map((entry) => entry.claim);
+}
+
+/** Ranked claims close enough to the best match. `limit` caps how many are returned. */
+export function selectClaims(bundle: Bundle, query: string, limit: number, ratio: number): Claim[] {
+  const found = retrieve(bundle, query);
+  const best = found.scored[0]?.score ?? 0;
+  if (best <= 0) return [];
+  const n = Math.max(0, Math.min(Math.floor(limit), MAX_SEARCH_RESULTS));
+  return found.scored
+    .filter((item) => item.score >= best * ratio)
+    .slice(0, n)
+    .map((item) => item.claim);
 }
 
 /** Tool: find relevant approved claims. Returns bundle records only. */
@@ -95,13 +188,21 @@ export function offerContact(): { uiAction: UiAction } {
  * the bundle can answer it, so no suggestion is ever a dead end (REQ-TWIN-006).
  */
 const THEME_QUESTIONS = [
-  "What has Nastya done in documentation leadership?",
+  // Answerable from both bundles. On the fixture it is an owner-reported claim, which the chat
+  // tests use as the first starter. On the approved bundle it is the AXYS collaboration claim.
+  "How does Nastya work with engineers and product teams?",
+  // Fixture-only topics. The approved bundle cannot answer these, so the preview skips them.
   "What taxonomy work has Nastya done?",
   "Has Nastya restructured a knowledge base?",
-  "Does Nastya have experience with AI-assisted documentation?",
-  "How does Nastya work with engineers and product teams?",
   "What experience does Nastya have with graph databases?",
-  "How does Nastya make decisions?",
+  // AI-assisted documentation is answerable from both. The questions after it match the approved
+  // bundle only, so the fixture's first four starters stay the older specification topics.
+  "Does Nastya have experience with AI-assisted documentation?",
+  "What is Nastya's working philosophy?",
+  "What did Nastya do at Seagen?",
+  "What did Nastya do on the AXYS pharmacy platform?",
+  "What is ElysHub?",
+  "How does Nastya approach complex problems?",
 ] as const;
 
 export const ANSWERABLE_COVERAGE = 0.5;

@@ -2,7 +2,7 @@
 
 Public application for the Career Digital Twin (project P-005, MVP 1). **Local workspace only.** Not deployed. No remote exists yet.
 
-**All career content is synthetic or placeholder** until Nastya approves real claims. The product plan, requirements, and the agent specification live in the private `nastya-os` workspace: `plans/MVP-PLAN.md` and `docs/engineering/SPEC-TWIN-001-agent.md`.
+The local chat answers from the approved public bundle (`src/content/registry-bundle.json`, version `b1-72c4df500550`, 14 claims). Homepage copy is still mockup text. The component gallery still uses the labeled synthetic fixture so it can show a verified claim. The product plan and the agent specification live in the private `nastya-os` workspace: `plans/MVP-PLAN.md` and `docs/engineering/SPEC-TWIN-001-agent.md`.
 
 ## Run
 
@@ -26,7 +26,7 @@ Pages: `/` (landing and Twin chat), `/gallery` (every component in its states).
 | Path | Contents |
 |---|---|
 | `src/twin/` | Bundle schema and verifier, the four agent tools, the scripted A0 agent, answer validator, draft copy (`copy.ts`) |
-| `src/content/` | `fixture-bundle.json`: synthetic claims (`source: "fixture"`) |
+| `src/content/` | `registry-bundle.json`: the approved 14 claims the chat loads. `fixture-bundle.json`: synthetic claims for tests and the gallery |
 | `src/components/ui`, `chat`, `site`, `gallery` | Primitives, chat components, site shell, gallery |
 | `src/styles/` | Design tokens and component CSS |
 
@@ -38,4 +38,4 @@ Pages: `/` (landing and Twin chat), `/gallery` (every component in its states).
 
 ## Not built yet
 
-Real claims and bundle builder, model-backed agent, contact flow, Playwright and axe checks, CI, secret scanning, Cloudflare deployment.
+A live model call, contact flow, Playwright and axe checks, CI, secret scanning, Cloudflare deployment. `src/twin/worker.ts` is the local Chat Worker shape and is tested with a mock. The page still uses the scripted agent. The approved bundle has not been deployed.

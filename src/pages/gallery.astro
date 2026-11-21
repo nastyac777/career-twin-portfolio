@@ -3,9 +3,11 @@ import Base from "../layouts/Base.astro";
 import Gallery from "../components/gallery/Gallery";
 import Eyebrow from "../components/ui/Eyebrow";
 import Text from "../components/ui/Text";
-import { loadBundle } from "../content/bundle";
+import { loadFixtureBundle } from "../content/bundle";
 
-const bundle = loadBundle();
+// The gallery reviews component states, including a verified claim. The approved bundle has none,
+// so this page keeps the labeled synthetic fixture. The visitor chat does not.
+const bundle = loadFixtureBundle();
 ---
 
 <Base title="Design system · Career Digital Twin (local preview)">
