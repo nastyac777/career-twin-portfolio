@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { mkdtempSync, rmSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -11,7 +12,8 @@ import {
   worstCaseMicro,
   worstCaseNeurons,
 } from "./budget";
-import { cloudflarePort, openBudget, type TwinBudgetDurableObject } from "./ledger";
+import { cloudflarePort, type TwinBudgetDurableObject } from "./ledger";
+import { openBudget } from "./ledger-node";
 
 const now = Date.UTC(2026, 10, 20, 12, 0, 0);
 let dir = "";
@@ -102,6 +104,67 @@ describe("SQLite usage ledger", () => {
     expect(state.month).toBe("2026-02");
     expect(state.spent).toBe(0);
     expect(state.reserved).toBe(worstCaseMicro(PRIMARY_MODEL));
+  });
+
+  it("keeps an open reservation inside the ceiling across a UTC month boundary", async () => {
+    const held = worstCaseMicro(PRIMARY_MODEL);
+    const neurons = worstCaseNeurons();
+    const object = budget(file(), { ceilingMicro: held * 2 });
+    const january = Date.UTC(2026, 0, 31, 23, 0, 0);
+    const february = Date.UTC(2026, 1, 1, 0, 30, 0);
+    const first = await object.reserve(january);
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    const second = await object.reserve(february);
+    expect(second.ok).toBe(true);
+    const mid = await object.snapshot(february);
+    expect(mid.month).toBe("2026-02");
+    expect(mid.spent).toBe(0);
+    expect(mid.reserved).toBe(held * 2);
+    expect(await object.reserve(february)).toEqual({ ok: false, reason: "budget" });
+    await object.reconcile(first.id, { micro: 10, neurons: 1 });
+    const after = await object.snapshot(february);
+    expect(after.spent).toBe(10);
+    expect(after.reserved).toBe(held);
+    expect(after.neuronsUsed).toBe(neurons);
+    expect(after.spent + after.reserved).toBeLessThanOrEqual(held * 2);
+  });
+
+  it("accepts only the reservations that still fit when calls cross the month together", async () => {
+    const held = worstCaseMicro(PRIMARY_MODEL);
+    const object = budget(file(), { ceilingMicro: held * 2 });
+    const january = Date.UTC(2026, 0, 31, 23, 59, 0);
+    const february = Date.UTC(2026, 1, 1, 0, 0, 1);
+    const open = await object.reserve(january);
+    expect(open.ok).toBe(true);
+    const results = await Promise.all([object.reserve(february), object.reserve(february)]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results.filter((result) => !result.ok).map((result) => result.reason)).toEqual(["budget"]);
+    const state = await object.snapshot(february);
+    expect(state.month).toBe("2026-02");
+    expect(state.spent).toBe(0);
+    expect(state.reserved).toBe(held * 2);
+    expect(state.spent + state.reserved).toBeLessThanOrEqual(held * 2);
+  });
+
+  it("leaves the reservation open when reconciliation does not match the ledger", async () => {
+    const path = file();
+    const object = budget(path);
+    const reserved = await object.reserve(now);
+    expect(reserved.ok).toBe(true);
+    if (!reserved.ok) return;
+    await expect(object.reconcile(reserved.id + 100, { micro: 1, neurons: 1 })).rejects.toThrow(/not open/);
+    expect((await object.snapshot(now)).reserved).toBe(reserved.heldMicro);
+    object.close();
+    const db = new DatabaseSync(path);
+    db.prepare("UPDATE meta SET reserved = 0 WHERE id = 1").run();
+    db.close();
+    const reopened = budget(path);
+    await expect(reopened.reconcile(reserved.id, { micro: 1, neurons: 1 })).rejects.toThrow(/does not match/);
+    const state = await reopened.snapshot(now);
+    expect(state.spent).toBe(0);
+    expect(state.reserved).toBe(0);
+    await expect(reopened.reconcile(reserved.id, { micro: 1, neurons: 1 })).rejects.toThrow(/does not match/);
   });
 
   it("stops model reservations when the daily free neurons cannot hold the worst case", async () => {

@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
 import {
   DAILY_FREE_NEURONS,
   MONTHLY_BUDGET_MICRO_USD,
@@ -88,34 +87,6 @@ function visitorHash(key: string): string {
   return createHash("sha256").update(`twin-visitor:v1:${key}`).digest("hex");
 }
 
-function nodePort(db: DatabaseSync): SqlPort {
-  return {
-    transaction(fn) {
-      db.exec("BEGIN IMMEDIATE");
-      try {
-        const value = fn();
-        db.exec("COMMIT");
-        return value;
-      } catch (error) {
-        db.exec("ROLLBACK");
-        throw error;
-      }
-    },
-    exec(sql, params = []) {
-      db.prepare(sql).run(...params);
-    },
-    get(sql, params = []) {
-      return db.prepare(sql).get(...params) as Row | undefined;
-    },
-    all(sql, params = []) {
-      return db.prepare(sql).all(...params) as Row[];
-    },
-    close() {
-      db.close();
-    },
-  };
-}
-
 /** Adapts Cloudflare Durable Object SQL. Not called against a live account. */
 export function cloudflarePort(storage: {
   sql: {
@@ -132,7 +103,10 @@ export function cloudflarePort(storage: {
       storage.sql.exec(sql, ...params);
     },
     get(sql, params = []) {
-      return storage.sql.exec(sql, ...params).one();
+      // workerd's cursor.one() throws when a query returns zero rows. A missing
+      // meta row and a conditional UPDATE that matches nothing are both normal.
+      const rows = storage.sql.exec(sql, ...params).toArray();
+      return rows[0];
     },
     all(sql, params = []) {
       return storage.sql.exec(sql, ...params).toArray();
@@ -156,26 +130,6 @@ export class TwinBudgetDurableObject {
     this.port.transaction(() => {
       const row = this.port.get("SELECT id FROM meta WHERE id = 1");
       if (!row) this.port.exec("INSERT INTO meta (id, month, spent, reserved) VALUES (1, '1970-01', 0, 0)");
-    });
-  }
-
-  static open(path: string, options: BudgetOptions = {}): TwinBudgetDurableObject {
-    const ceilingMicro = options.ceilingMicro ?? MONTHLY_BUDGET_MICRO_USD;
-    const dailyFreeNeurons = options.dailyFreeNeurons ?? DAILY_FREE_NEURONS;
-    if (!Number.isInteger(ceilingMicro) || ceilingMicro < 0 || ceilingMicro > MONTHLY_BUDGET_MICRO_USD) {
-      throw new Error("ceiling cannot exceed the approved monthly budget");
-    }
-    if (!Number.isInteger(dailyFreeNeurons) || dailyFreeNeurons < 0 || dailyFreeNeurons > DAILY_FREE_NEURONS) {
-      throw new Error("daily free neurons cannot exceed the published allowance");
-    }
-    const db = new DatabaseSync(path);
-    db.exec("PRAGMA busy_timeout = 5000");
-    if (path !== ":memory:") db.exec("PRAGMA journal_mode = WAL");
-    return new TwinBudgetDurableObject(nodePort(db), {
-      ceilingMicro,
-      dailyFreeNeurons,
-      price: options.price ?? PRIMARY_MODEL,
-      neuronRate: options.neuronRate ?? PRIMARY_NEURONS,
     });
   }
 
@@ -243,7 +197,13 @@ export class TwinBudgetDurableObject {
       const meta = this.port.get("SELECT month FROM meta WHERE id = 1");
       if (!meta) throw new Error("ledger is not initialized");
       if (String(meta.month) !== month) {
-        this.port.exec("UPDATE meta SET month = ?, spent = 0, reserved = 0 WHERE id = 1", [month]);
+        // Closed spend belongs to the old month. Open holds still represent calls that
+        // can be billed, so they stay inside the new month's ceiling until reconciled.
+        const openHolds = this.port.get("SELECT COALESCE(SUM(micro), 0) AS micro FROM reservation WHERE open = 1");
+        this.port.exec("UPDATE meta SET month = ?, spent = 0, reserved = ? WHERE id = 1", [
+          month,
+          Number(openHolds?.micro ?? 0),
+        ]);
       }
       this.port.exec("INSERT INTO neurons (day, used) VALUES (?, 0) ON CONFLICT(day) DO NOTHING", [day]);
       const neurons = this.port.get(
@@ -271,7 +231,7 @@ export class TwinBudgetDurableObject {
   private reconcileSync(id: number, actual: { micro: number; neurons: number }): void {
     this.port.transaction(() => {
       const row = this.port.get(
-        "SELECT month, day, micro, neurons, open FROM reservation WHERE id = ?",
+        "SELECT day, micro, neurons, open FROM reservation WHERE id = ?",
         [id],
       );
       if (!row || Number(row.open) !== 1) throw new Error("reservation is not open");
@@ -279,14 +239,11 @@ export class TwinBudgetDurableObject {
       const neurons = Number(row.neurons);
       const usedMicro = Math.min(micro, Math.max(0, Math.floor(actual.micro)));
       const usedNeurons = Math.min(neurons, Math.max(0, Math.floor(actual.neurons)));
-      const meta = this.port.get("SELECT month FROM meta WHERE id = 1");
-      if (meta && String(meta.month) === String(row.month)) {
-        const updated = this.port.get(
-          "UPDATE meta SET reserved = reserved - ?, spent = spent + ? WHERE id = 1 AND reserved >= ? RETURNING spent",
-          [micro, usedMicro, micro],
-        );
-        if (!updated) throw new Error("reservation does not match the ledger");
-      }
+      const updated = this.port.get(
+        "UPDATE meta SET reserved = reserved - ?, spent = spent + ? WHERE id = 1 AND reserved >= ? RETURNING spent",
+        [micro, usedMicro, micro],
+      );
+      if (!updated) throw new Error("reservation does not match the ledger");
       const neuronUpdate = this.port.get(
         "UPDATE neurons SET used = used - ? WHERE day = ? AND used >= ? RETURNING used",
         [neurons - usedNeurons, String(row.day), neurons - usedNeurons],
@@ -310,6 +267,20 @@ export class TwinBudgetDurableObject {
   }
 }
 
-export function openBudget(path: string, options?: BudgetOptions): TwinBudgetDurableObject {
-  return TwinBudgetDurableObject.open(path, options);
+/** Shared constructor for the node file and the Durable Object. Rejects a ceiling above $5. */
+export function openLedger(port: SqlPort, options: BudgetOptions = {}): TwinBudgetDurableObject {
+  const ceilingMicro = options.ceilingMicro ?? MONTHLY_BUDGET_MICRO_USD;
+  const dailyFreeNeurons = options.dailyFreeNeurons ?? DAILY_FREE_NEURONS;
+  if (!Number.isInteger(ceilingMicro) || ceilingMicro < 0 || ceilingMicro > MONTHLY_BUDGET_MICRO_USD) {
+    throw new Error("ceiling cannot exceed the approved monthly budget");
+  }
+  if (!Number.isInteger(dailyFreeNeurons) || dailyFreeNeurons < 0 || dailyFreeNeurons > DAILY_FREE_NEURONS) {
+    throw new Error("daily free neurons cannot exceed the published allowance");
+  }
+  return new TwinBudgetDurableObject(port, {
+    ceilingMicro,
+    dailyFreeNeurons,
+    price: options.price ?? PRIMARY_MODEL,
+    neuronRate: options.neuronRate ?? PRIMARY_NEURONS,
+  });
 }

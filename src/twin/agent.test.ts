@@ -48,6 +48,7 @@ describe("identity and persona (AC-1)", () => {
     expect(OPENING_DISCLOSURE).toMatch(/approved/i);
     expect(OPENING_DISCLOSURE).toMatch(/real time/i);
     expect(OPENING_DISCLOSURE).toMatch(/contact/i);
+    expect(OPENING_DISCLOSURE).toMatch(/leave things out|inaccurate|incomplete/i);
   });
 
   it("E-01 'Who are you?' states AI representative, no career claims", () => {

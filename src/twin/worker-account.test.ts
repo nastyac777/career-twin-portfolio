@@ -8,7 +8,8 @@ import { validateAnswer } from "./agent";
 import { verifyBundle } from "./bundle-verify";
 import { PRIMARY_MODEL, worstCaseMicro, worstCaseNeurons } from "./budget";
 import { B1_EVAL } from "./eval-b1";
-import { openBudget, type TwinBudgetDurableObject } from "./ledger";
+import type { TwinBudgetDurableObject } from "./ledger";
+import { openBudget } from "./ledger-node";
 import type { Turn } from "./types";
 import { handleTwinRequest, handleTwinTurn, type ModelClient, type ModelRequest } from "./worker";
 

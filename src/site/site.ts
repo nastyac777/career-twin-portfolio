@@ -2,7 +2,7 @@
 export const CONTACT_EMAIL = "nastya.cranley@gmail.com";
 
 /**
- * UNKNOWN: the owner's LinkedIn profile URL is not in the repository and must be supplied.
- * Until then this points at LinkedIn's home page so the link is safe, not at a guessed profile.
+ * LinkedIn profile. Confirmed by Nastya for C2.1 on November 22, 2026.
+ * The header opens it in a new tab.
  */
-export const LINKEDIN_URL = "https://www.linkedin.com/";
+export const LINKEDIN_URL = "https://www.linkedin.com/in/nastya-cranley/";

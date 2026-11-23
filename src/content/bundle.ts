@@ -9,7 +9,7 @@ import registry from "./registry-bundle.json";
  * specification scenarios and the component gallery, which need evidence states this bundle does not have.
  */
 export function loadBundle() {
-  const release = process.env.TWIN_RELEASE === "1";
+  const release = typeof process !== "undefined" && process.env.TWIN_RELEASE === "1";
   return verifyBundle(JSON.parse(JSON.stringify(registry)), { release });
 }
 

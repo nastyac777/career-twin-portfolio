@@ -1,0 +1,33 @@
+{
+  // Local configuration only. Nothing here deploys the site. Do not put secrets in this file.
+  // TWIN_VISITOR_KEY is set later with `wrangler secret put TWIN_VISITOR_KEY`.
+  "name": "career-twin",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-21",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/talk"]
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TWIN_BUDGET",
+        "class_name": "TwinBudgetObject"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["TwinBudgetObject"]
+    }
+  ],
+  "vars": {
+    "TWIN_AI": "0"
+  }
+}

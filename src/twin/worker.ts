@@ -227,7 +227,7 @@ function sanitizeHistory(value: unknown, bundle: Bundle): Turn[] {
 
 export async function handleTwinRequest(
   request: Request,
-  deps: { bundle: Bundle; model: ModelClient; account: BudgetAccount; killed?: boolean },
+  deps: { bundle: Bundle; model: ModelClient; account: BudgetAccount; killed?: boolean; now?: number },
 ): Promise<Response> {
   if (request.method !== "POST") return Response.json({ error: "method" }, { status: 405 });
   let body: unknown;
@@ -242,9 +242,14 @@ export async function handleTwinRequest(
   const visitor = typeof record.visitor === "string" && record.visitor.length > 0 ? record.visitor.slice(0, 200) : "anonymous";
   const result = await handleTwinTurn(
     { message: record.message, history: sanitizeHistory(record.history, deps.bundle) },
-    { bundle: deps.bundle, model: deps.model, account: deps.account, killed: deps.killed, visitorKey: visitor },
+    { bundle: deps.bundle, model: deps.model, account: deps.account, killed: deps.killed, visitorKey: visitor, now: deps.now },
   );
-  return Response.json({ answer: result.answer, source: result.source, modelCalled: result.modelCalled });
+  return Response.json({
+    answer: result.answer,
+    source: result.source,
+    modelCalled: result.modelCalled,
+    stopped: result.stopped ?? null,
+  });
 }
 
 export async function handleTwinTurn(input: TwinTurnInput, deps: TwinDeps): Promise<TwinTurnResult> {

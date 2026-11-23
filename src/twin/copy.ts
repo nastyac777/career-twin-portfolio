@@ -1,11 +1,21 @@
 // All visitor-facing agent wording lives here so it can be reviewed and edited in one place.
 // DRAFT COPY (SPEC-TWIN-001, sections 1 and 2). Not final. Voice: third person about Nastya.
 
+/**
+ * Prepared for a later UI review. Not rendered. AI mode is off, so the page does not
+ * tell a visitor that a question is sent to Workers AI until that review accepts this sentence.
+ * The sentence follows Cloudflare's published Workers AI data-usage statement. It is not a legal review.
+ */
+export const AI_PROCESSING_DISCLOSURE =
+  "If the AI assistant is on, your question and the approved claims used for the answer are " +
+  "sent to Cloudflare to produce the reply. This site does not save the question in its budget " +
+  "records. Cloudflare may keep operational details such as token counts.";
+
 export const OPENING_DISCLOSURE =
   "I'm an AI assistant that represents Nastya professionally. I can tell you about her work " +
-  "using information she has reviewed and approved, and I'll say when I'm unsure or don't know. " +
-  "I can't speak for her in real time. If you'd like to reach her directly, I can point you to " +
-  "the contact form.";
+  "using information she has reviewed and approved. Answers can leave things out or get details " +
+  "wrong, and I'll say when I'm unsure. I can't speak for her in real time. If you'd like to " +
+  "reach her directly, use the email in the header or the contact form.";
 
 export const COPY = {
   identityGeneric:

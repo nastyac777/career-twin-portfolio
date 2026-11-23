@@ -1,0 +1,33 @@
+{
+  // Local runtime only. This file is not a deploy config.
+  // The Workers AI binding is omitted on purpose. Cloudflare connects an AI binding to the
+  // live account during local development, and `remote: false` is an error. Do not add it here.
+  // The production binding stays in wrangler.jsonc and is not used by this command:
+  //   npx wrangler dev --config wrangler.local.jsonc --local --ip 127.0.0.1 --port 8787
+  "name": "career-twin",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-21",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/talk"]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "TWIN_BUDGET",
+        "class_name": "TwinBudgetObject"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["TwinBudgetObject"]
+    }
+  ],
+  "vars": {
+    "TWIN_AI": "0"
+  }
+}

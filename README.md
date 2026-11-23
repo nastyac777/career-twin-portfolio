@@ -25,7 +25,7 @@ Pages: `/` (landing and Twin chat), `/gallery` (every component in its states).
 
 | Path | Contents |
 |---|---|
-| `src/twin/` | Bundle schema and verifier, the four agent tools, the scripted A0 agent, answer validator, draft copy (`copy.ts`) |
+| `src/twin/` | Bundle schema and verifier, the four agent tools, the scripted A0 agent, answer validator, draft copy (`copy.ts`), and the local AI path (`mode.ts`, `talk-api.ts`, `workers-ai.ts`) |
 | `src/content/` | `registry-bundle.json`: the approved 14 claims the chat loads. `fixture-bundle.json`: synthetic claims for tests and the gallery |
 | `src/components/ui`, `chat`, `site`, `gallery` | Primitives, chat components, site shell, gallery |
 | `src/styles/` | Design tokens and component CSS |
@@ -38,4 +38,4 @@ Pages: `/` (landing and Twin chat), `/gallery` (every component in its states).
 
 ## Not built yet
 
-A live model call, contact flow, Playwright and axe checks, CI, secret scanning, Cloudflare deployment. `src/twin/worker.ts` is the local Chat Worker shape and is tested with a mock. The page still uses the scripted agent. The approved bundle has not been deployed.
+Playwright and axe checks, CI, secret scanning, and Cloudflare deployment. `src/worker/index.ts` is the production-shaped entry and `wrangler.jsonc` points it at the static build. Local runtime checks use `wrangler.local.jsonc`, which omits the Workers AI binding. Neither config has been deployed. `/talk` uses the scripted agent unless the server environment sets `TWIN_AI=1`. The browser does not receive an API token or an account id. The approved bundle has not been deployed.

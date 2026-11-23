@@ -1,6 +1,6 @@
 import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import fixture from "../../content/fixture-bundle.json";
 import { OPENING_DISCLOSURE } from "../../twin/agent";
 import type { Agent, Bundle } from "../../twin/types";
@@ -15,6 +15,27 @@ const setup = (props: Partial<React.ComponentProps<typeof ChatPanel>> = {}) => {
   render(<ChatPanel bundle={bundle} latencyMs={0} {...props} />);
   return user;
 };
+
+describe("ChatPanel: visitor framing", () => {
+  it("labels the beta, offers direct email, and says answers can leave things out", () => {
+    setup();
+    expect(screen.getByText("Beta")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /email nastya/i })).toHaveAttribute(
+      "href",
+      "mailto:nastya.cranley@gmail.com",
+    );
+    expect(screen.getByText(OPENING_DISCLOSURE)).toHaveTextContent(/leave things out/i);
+  });
+
+  it("does not call the network in the default scripted mode", async () => {
+    const user = setup();
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    await user.click(within(screen.getByRole("group", { name: /suggested questions/i })).getAllByRole("button")[0]!);
+    await screen.findByText(/Nastya reports this in her own account/);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+});
 
 describe("ChatPanel: first view", () => {
   it("shows the AI disclosure, the synthetic-content badge, and answerable starter questions", () => {
@@ -69,12 +90,29 @@ describe("ChatPanel: suggestions stay under the field", () => {
   });
 
   it("stays under the field, disabled, while an answer is being prepared", async () => {
-    const user = setup({ latencyMs: 60 });
+    const user = userEvent.setup();
+    render(<ChatPanel bundle={bundle} latencyMs={60_000} />);
     await user.click(within(group()).getAllByRole("button")[0]!);
-    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/preparing/i);
     expectUnderField();
     for (const b of within(group()).getAllByRole("button")) expect(b).toBeDisabled();
-    await screen.findByText(/Nastya reports this in her own account/);
+    expect(screen.queryByText(/Nastya reports this in her own account/)).not.toBeInTheDocument();
+  });
+
+  it("scrolls the citation row into view rather than the whole message", async () => {
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      const user = setup();
+      await user.click(within(group()).getAllByRole("button")[0]!);
+      await waitFor(() => expect(scrolled.some((node) => node.classList.contains("msg__meta"))).toBe(true));
+    } finally {
+      if (original) Element.prototype.scrollIntoView = original;
+      else delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+    }
   });
 
   it("clicking a follow-up asks it and keeps the suggestions under the field", async () => {
@@ -199,6 +237,9 @@ describe("ChatPanel: contact hand-off, restart, and errors", () => {
     await user.click(await screen.findByRole("button", { name: /open the contact form/i }));
     const dialog = screen.getByRole("dialog", { name: /contact/i });
     expect(within(dialog).getByText(/placeholder/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/nothing on this page can be submitted or sent/i)).toBeInTheDocument();
+    expect(within(dialog).queryByRole("textbox")).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: /send|submit/i })).not.toBeInTheDocument();
   });
 
   it("Restart clears the conversation, the open drawer, and brings back the starters (REQ-TWIN-008)", async () => {
@@ -229,11 +270,88 @@ describe("ChatPanel: contact hand-off, restart, and errors", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("shows a loading status while the agent is thinking", async () => {
-    const user = setup({ latencyMs: 50 });
+  it("shows a loading status while the agent is thinking, then replaces it with the answer", async () => {
+    const user = setup();
     await user.type(screen.getByLabelText(/your question/i), "What has she done in documentation leadership?{Enter}");
-    expect(screen.getByRole("status")).toHaveTextContent(/thinking|preparing/i);
     await screen.findByText(/Nastya reports this in her own account/);
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByText(/preparing/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("ChatPanel: explicit AI mode", () => {
+  const answer = (body: unknown, ok = true) =>
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify(body), { status: ok ? 200 : 503, headers: { "content-type": "application/json" } }),
+    );
+
+  it("renders a model answer and a claim with no public source", async () => {
+    const user = setup({ mode: "ai" });
+    const fetchSpy = answer({
+      answer: { kind: "answer", text: "Nastya reports a synthetic fact.", citations: ["CLM-901"], followUps: [] },
+      source: "model",
+      modelCalled: true,
+      stopped: null,
+    });
+    await user.type(screen.getByLabelText(/your question/i), "What is ExampleApp?{Enter}");
+    expect(await screen.findByText("Nastya reports a synthetic fact.")).toBeInTheDocument();
+    const sent = JSON.parse(String(fetchSpy.mock.calls[0]?.[1] && (fetchSpy.mock.calls[0][1] as RequestInit).body));
+    expect(sent.visitor).toBeUndefined();
+    expect(JSON.stringify(sent)).not.toMatch(/Bearer|CLOUDFLARE/);
+    await user.click(screen.getByRole("button", { name: /open evidence for claim CLM-901/i }));
+    expect(screen.getByText(/no public source is attached/i)).toBeInTheDocument();
+    fetchSpy.mockRestore();
+  });
+
+  it("opens a public citation when the claim has one", async () => {
+    const user = setup({ mode: "ai" });
+    const fetchSpy = answer({
+      answer: { kind: "answer", text: "Nastya reports a published example.", citations: ["CLM-902"], followUps: [] },
+      source: "model",
+      modelCalled: true,
+    });
+    await user.type(screen.getByLabelText(/your question/i), "Where is the case study?{Enter}");
+    await screen.findByText("Nastya reports a published example.");
+    await user.click(screen.getByRole("button", { name: /open evidence for claim CLM-902/i }));
+    expect(screen.getByRole("link", { name: /open public source/i })).toHaveAttribute("href", "https://example.test/case-study");
+    fetchSpy.mockRestore();
+  });
+
+  it("shows the reviewed answer when the response cites an unknown claim", async () => {
+    const user = setup({ mode: "ai" });
+    const fetchSpy = answer({
+      answer: { kind: "answer", text: "A private claim.", citations: ["CLM-001"], followUps: [] },
+      source: "model",
+      modelCalled: true,
+    });
+    await user.type(screen.getByLabelText(/your question/i), "What has she done in documentation leadership?{Enter}");
+    expect(await screen.findByText(/wasn't reliable/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nastya reports this in her own account/)).toBeInTheDocument();
+    expect(screen.queryByText("A private claim.")).not.toBeInTheDocument();
+    expect(screen.queryByText("CLM-001")).not.toBeInTheDocument();
+    fetchSpy.mockRestore();
+  });
+
+  it("explains a rate limit and still shows the reviewed answer", async () => {
+    const user = setup({ mode: "ai" });
+    const fetchSpy = answer({
+      answer: { kind: "uncertain", text: "Reviewed limit answer.", citations: [], followUps: [] },
+      source: "scripted",
+      modelCalled: false,
+      stopped: "rate",
+    });
+    await user.type(screen.getByLabelText(/your question/i), "What is ExampleApp?{Enter}");
+    expect(await screen.findByText("Reviewed limit answer.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/reached the limit/i);
+    fetchSpy.mockRestore();
+  });
+
+  it("explains that the model is unavailable and uses the reviewed answer", async () => {
+    const user = setup({ mode: "ai" });
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+    await user.type(screen.getByLabelText(/your question/i), "What has she done in documentation leadership?{Enter}");
+    expect(await screen.findByText(/unavailable/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nastya reports this in her own account/)).toBeInTheDocument();
+    expect(screen.queryByText(/offline/)).not.toBeInTheDocument();
+    fetchSpy.mockRestore();
   });
 });

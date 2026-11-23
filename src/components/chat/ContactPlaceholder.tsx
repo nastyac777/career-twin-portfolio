@@ -9,9 +9,8 @@ export default function ContactPlaceholder({ onClose, inline = false }: { onClos
       <div className="stack">
         <Tag tone="dashed">Placeholder</Tag>
         <Text>
-          The contact form is not built yet in this preview. When it exists, you will write the message
-          yourself, review exactly what will be sent, and send it. The AI representative will never send
-          anything for you.
+          This preview does not include a contact form. There is nothing to fill in, and nothing on this
+          page can be submitted or sent. To reach Nastya now, use the email in the header.
         </Text>
       </div>
     </Panel>

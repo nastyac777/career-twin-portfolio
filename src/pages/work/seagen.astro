@@ -1,0 +1,135 @@
+---
+import Base from "../../layouts/Base.astro";
+import Text from "../../components/ui/Text";
+import { groupCopy, seagenNodes, type SeagenNode } from "../../site/seagen";
+
+interface Section {
+  id: string;
+  nodes: SeagenNode[];
+}
+
+function sectionId(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+const sections: Section[] = [];
+for (const node of seagenNodes) {
+  const current = sections.at(-1);
+  if (node.type === "heading" && !node.page && current) {
+    sections.push({ id: sectionId(node.text), nodes: [node] });
+  } else if (current) current.nodes.push(node);
+  else sections.push({ id: "opening", nodes: [node] });
+}
+
+function emphasis(rest: string, word: string | undefined) {
+  if (!word) return null;
+  const at = rest.indexOf(word);
+  return { before: rest.slice(0, at), after: rest.slice(at + word.length) };
+}
+---
+
+<Base
+  title="Enterprise Reporting Architecture · Nastya Cranley"
+  description="Seagen (now part of Pfizer) relies on Power BI data to drive critical cancer research, clinical trials, and enterprise operations."
+>
+  <article class="case">
+    {
+      sections.map((section, index) => (
+        <section class:list={["section", index % 2 === 1 && "section--alt"]} id={section.id} aria-labelledby={`${section.id}-title`}>
+          <div class="container stack">
+            {section.nodes.map((node) => {
+              if (node.type === "heading") {
+                return node.page ? (
+                  <Text variant="display" as="h1" id={`${section.id}-title`}>
+                    {node.text}
+                  </Text>
+                ) : (
+                  <Text variant="h2" id={`${section.id}-title`}>
+                    {node.text}
+                  </Text>
+                );
+              }
+              if (node.type === "image") {
+                return (
+                  <img
+                    class={node.fit === "full" ? "figure figure--full" : "figure"}
+                    src={node.src}
+                    alt={node.alt}
+                  />
+                );
+              }
+              return groupCopy(node.lines).map((group) =>
+                group.type === "list" ? (
+                  <>
+                  <ul>
+                    {group.items.map((item) => {
+                      const marked = emphasis(item.rest, item.emphasis);
+                      return (
+                        <li>
+                          <strong>{item.lead}</strong>{" "}
+                          {marked ? (
+                            <>
+                              {marked.before}
+                              <em>{item.emphasis}</em>
+                              {marked.after}
+                            </>
+                          ) : (
+                            item.rest
+                          )}{" "}
+                        </li>
+                      );
+                    })}
+                  </ul>{" "}
+                  </>
+                ) : (
+                  group.lines.map((line) => (
+                    <>
+                      {line.kind === "prose" ? (
+                        <Text>{line.text}</Text>
+                      ) : line.kind === "label" ? (
+                        <Text>
+                          <strong>{line.text}</strong>
+                        </Text>
+                      ) : line.kind === "role" ? (
+                        <Text>
+                          <strong>{line.title}</strong>{line.rest}
+                        </Text>
+                      ) : line.kind === "lead" ? (
+                        <Text>
+                          <strong>{line.lead}</strong> {line.rest}
+                        </Text>
+                      ) : null}{" "}
+                    </>
+                  ))
+                ),
+              );
+            })}
+          </div>
+        </section>
+      ))
+    }
+  </article>
+</Base>
+
+<style>
+  .figure {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+  }
+  .figure--full {
+    width: 100%;
+  }
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+  li + li {
+    margin-top: var(--space-3);
+  }
+</style>

@@ -1,0 +1,74 @@
+Enterprise Reporting Architecture
+
+Seagen (now part of Pfizer) relies on Power BI data to drive critical cancer research, clinical trials, and enterprise operations.
+PROBLEM: The business requires extreme data density, but the lack of standardization made report creation inefficient and chaotic.
+Usability roadblocks: Thousands of dense reports became so difficult to parse that departments required training just to read their own data.
+Redundant effort: Analysts wasted hours on manual layout and rework instead of focusing on analytics.
+Adoption friction: Creators actively feared a design system would restrict their flexibility and limit the data density they needed.
+MY ROLE:
+Systems Architect. I partnered with BI engineers, product analysts, and stakeholders to replace fragmented workflows with a centralized, governed component architecture.
+OUTPUT & OUTCOME:
+I built a flexible, self-serve component system that embraced data density rather than fighting it. It provided a structural framework that allowed analysts to build highly complex reports quickly. This eliminated manual rework, maintained the necessary density, and made the data instantly legible across the enterprise.
+
+RESEARCH & STRATEGY: HUMAN-CENTERED ARCHITECTURE
+
+UNDERSTANDING THE USERS
+For a system to work, its architecture must be built around the real people using it.
+Workflow Mapping: Shadowed report creators and end-users to map out the friction in their day-to-day workflows.
+Design Thinking: Facilitated workshops to define key personas, challenges, and workflow inefficiencies.
+Lifecycle Mapping: Mapped the entire reporting lifecycle to ensure the technical system solved actual human pain points.
+
+THE STRATEGIC PIVOT (Aligning Business & Users)
+Discovered a critical misalignment: Report creators and end-users had fundamentally different needs, but the old process treated them the same.
+Refocused the system: Shifted the architectural focus to empower the creators, giving them the tools to build user-friendly reports faster and more consistently.
+Validated findings: Aligned this human-centered pivot with leadership to ensure it hit business goals.
+
+AUDITING & STANDARDIZING REPORTS
+To build a system that worked for all teams, I first had to deconstruct the existing chaos. I audited 35+ diverse, high-density reports to ensure the system would cover the widest range of use cases.
+Deconstruction: Broke down each report into its smallest elements to identify structural patterns and inconsistencies.
+Standardization Mapping: Mapped gaps and variations to determine which components required strict standardization and where creators needed flexibility.
+Prioritization: Identified that inconsistent structural layouts—not just visuals—were the biggest cause of cognitive overload for users.
+
+A SCALABLE & SELF-SUSTAINING FRAMEWORK
+
+This diagram maps the architecture of the reporting ecosystem, connecting base JSON theme files, structural components, templates, and governance documentation into a single, centralized workflow that empowers data analysts.
+
+COMPONENT LIBRARY POWR BI (.PBIX) FILE
+
+Built reusable infrastructure: Engineered a standardized library of structural components directly inside Power BI for creators to pull from.
+Created a visual vocabulary: Built an interactive guide so analysts could easily map the right charts and structures to their specific data types without guessing.
+Aligned to actual workflows: Structured the component hierarchy to match how data teams actually work, ensuring high adoption with minimal friction.
+
+STANDARDIZED POWER BI TEMPALTES (.PBIX)
+
+Pre-configured layouts: Built foundational report structures to eliminate manual formatting and give analysts a head start.
+Embedded best practices: Baked layout and structural guidelines directly into the template to help creators organize dense data effectively.
+In-file onboarding: Created a "How-To" guide right inside the template, allowing new analysts to learn the system without needing external training manuals.
+End-user documentation: Included a customizable "Report Guide" page within the template, giving creators a dedicated, standardized space to explain their complex data to the rest of the company.
+
+SYSTEM DOCUMENTATION & KNOWLEDGE HUB
+
+Component specifications: Authored structured, scannable documentation detailing the exact use cases and technical specifications for every component.
+Centralized web hub: Built a dedicated internal site to scale onboarding, establish governance, and foster a community of practice among data analysts.
+Standardized workflows: Integrated step-by-step guides and QA checklists so creators could ensure their reports met all structural and accessibility standards before deployment.
+
+PRODUCTION-READY REFERENCE MODELS
+
+Applied the component architecture to real-world reports to validate the system and establish implementation benchmarks.
+Implementation targets: Built template-ready report examples to give BI engineers clear structural targets for production.
+In-context guidance: Engineered a "Hidden Page" within the files, allowing creators to reference layout rules and best practices directly inside Power BI's edit mode.
+Technical validation: Partnered closely with BI engineering throughout development to ensure every structural requirement was fully feasible within Power BI's constraints.
+
+PROGRAMMATIC GOVERNANCE (JSON)
+
+Strategic Foundation: Developed a clean, scalable JSON strategy focused strictly on global theme variables, intentionally separating visual controls from component-level Power BI logic.
+Governance & Risk Mitigation: Anticipated the severe risks of overcomplicating JSON controls. I provided a clear roadmap for scalable governance and protecting the system from future technical debt.
+
+SUCCESS METRICS
+
+To ensure the architecture scaled effectively post-deployment, I defined a comprehensive KPI framework.
+Rather than just tracking basic usage, I structured the metrics to measure true system health, user friction, and business impact:
+Adoption & Utilization: Tracking the volume of new reports built on the framework and the frequency of component usage to measure true enterprise adoption.
+User Friction & Task Success: Moving beyond basic satisfaction surveys to measure "time-on-task" and learnability, ensuring the infrastructure actively reduces the time it takes non-designers to build complex reports.
+Technical Performance: Monitoring the component library's stability, error rates, and load times to guarantee the new framework doesn't introduce technical bottlenecks.
+Business ROI: Establishing a framework for ongoing cost-benefit analysis to quantify the direct financial return of reducing redundant engineering and manual rework.

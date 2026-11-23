@@ -1,36 +1,43 @@
 ---
 import Base from "../layouts/Base.astro";
 import Hero from "../components/site/Hero.astro";
+import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import Eyebrow from "../components/ui/Eyebrow";
-import Tag from "../components/ui/Tag";
 import Text from "../components/ui/Text";
-
-const work = [
-  ["Work item one", "Placeholder: a short description, with approved evidence on the real site."],
-  ["Work item two", "Placeholder: a second item. Themes are chosen with Nastya (task 0.14)."],
-  ["Work item three", "Placeholder: a third item. Case studies link from here in a later slice."],
-];
+import { capabilities, certifications, contactLead, testimonials, work } from "../site/home";
+import { CONTACT_EMAIL } from "../site/site";
 ---
 
-<Base title="Nastya Cranley · Career Digital Twin (local preview)">
+<Base title="Nastya Cranley — Career Digital Twin">
   <Hero />
 
-  <section id="work" class="section section--alt" aria-labelledby="work-heading">
+  <section class="section" id="work" aria-labelledby="work-heading">
     <div class="container stack">
       <Eyebrow>Work</Eyebrow>
       <Text variant="h2" id="work-heading">Selected work</Text>
-      <div class="grid">
+      <div class="work-grid">
         {
-          work.map(([title, body]) => (
+          work.map((item) => (
             <Card>
-              <div class="stack">
-                <Tag tone="dashed">Placeholder</Tag>
-                <Text variant="h3">{title}</Text>
-                <Text variant="body" muted>
-                  {body}
+              <article class="stack" aria-labelledby={`${item.id}-title`}>
+                <img class="logo" src={item.logo} alt={item.logoAlt} width="280" height="70" />
+                <Text variant="h3" id={`${item.id}-title`}>
+                  {item.title}
                 </Text>
-              </div>
+                <Text>{item.body}</Text>
+                {item.href ? (
+                  <a href={item.href}>
+                    <Text variant="small" as="span">
+                      View Work
+                    </Text>
+                  </a>
+                ) : (
+                  <Text variant="small" muted>
+                    {item.pending}
+                  </Text>
+                )}
+              </article>
             </Card>
           ))
         }
@@ -38,36 +45,140 @@ const work = [
     </div>
   </section>
 
-  <section id="expertise" class="section" aria-labelledby="expertise-heading">
+  <section class="section section--alt" id="expertise" aria-labelledby="expertise-heading">
     <div class="container stack">
-      <Eyebrow>Expertise</Eyebrow>
-      <Text variant="h2" id="expertise-heading">Capabilities</Text>
-      <Text variant="body" muted class="measure">
-        Placeholder. Capabilities and the evidence behind each one arrive in a later slice.
-      </Text>
+      <Eyebrow>Capabilities</Eyebrow>
+      <Text variant="h2" id="expertise-heading">How I work</Text>
+      {capabilities.map((paragraph) => <Text>{paragraph}</Text>)}
     </div>
   </section>
 
-  <section id="contact" class="section section--alt" aria-labelledby="contact-heading">
+  <section class="section" id="certifications" aria-labelledby="certifications-heading">
+    <div class="container stack">
+      <Eyebrow>Certifications</Eyebrow>
+      <Text variant="h2" id="certifications-heading">Certificates</Text>
+      <ul class="cert-grid">
+        {
+          certifications.map((item) => (
+            <li>
+              <a
+                class="cert"
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${item.name} (opens in a new tab)`}
+              >
+                <img src={item.image} alt="" width="160" height="160" />
+                <Text variant="small" as="span">
+                  {item.name}
+                </Text>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="testimonials" aria-labelledby="testimonials-heading">
+    <div class="container stack">
+      <Eyebrow>Testimonials</Eyebrow>
+      <Text variant="h2" id="testimonials-heading">Recommendations</Text>
+      <div class="quote-grid">
+        {
+          testimonials.map((item) => (
+            <Card>
+              <figure class="stack">
+                <blockquote>
+                  <Text>{item.quote}</Text>
+                </blockquote>
+                <figcaption class="stack">
+                  <Text variant="label" as="p">
+                    {item.name}
+                  </Text>
+                  <Text variant="small" muted>
+                    {item.role}
+                  </Text>
+                </figcaption>
+              </figure>
+            </Card>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact" aria-labelledby="contact-heading">
     <div class="container stack">
       <Eyebrow>Contact</Eyebrow>
-      <Text variant="h2" id="contact-heading">Get in touch</Text>
-      <Text variant="body" muted class="measure">
-        Placeholder. The contact form is built in a later slice. You will write the message yourself,
-        review it, and send it. The AI representative never sends anything for you.
-      </Text>
+      <Text variant="h2" id="contact-heading">Email me</Text>
+      <Text>{contactLead}</Text>
+      <div class="cluster">
+        <Button href={`mailto:${CONTACT_EMAIL}`} variant="primary">
+          {CONTACT_EMAIL}
+        </Button>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .grid {
+  .work-grid,
+  .quote-grid,
+  .cert-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
     gap: var(--space-5);
-    margin-top: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .measure {
-    max-width: var(--measure);
+  .cert-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .logo {
+    display: block;
+    width: auto;
+    max-width: 16rem;
+    height: 2.75rem;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .cert {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-height: 2.75rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .cert img {
+    width: auto;
+    max-width: 100%;
+    height: 6.75rem;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .cert:hover :global(.t) {
+    color: var(--label);
+  }
+  blockquote {
+    margin: 0;
+  }
+  figcaption.stack > * + * {
+    margin-top: var(--space-1);
+  }
+  @media (min-width: 40rem) {
+    .work-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cert-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 64rem) {
+    .cert-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
   }
 </style>

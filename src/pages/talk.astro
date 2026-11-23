@@ -4,8 +4,10 @@ import ChatPanel from "../components/chat/ChatPanel";
 import Eyebrow from "../components/ui/Eyebrow";
 import Text from "../components/ui/Text";
 import { loadBundle } from "../content/bundle";
+import { readTwinMode } from "../twin/mode";
 
 const bundle = loadBundle();
+const mode = readTwinMode(process.env);
 ---
 
 <Base title="Talk to my AI representative · Nastya Cranley (local preview)" footer={false}>
@@ -13,10 +15,11 @@ const bundle = loadBundle();
     <div class="container">
       <div class="stack">
         <Eyebrow tone="accent">AI Career Digital Twin</Eyebrow>
+        <Text variant="label">Beta</Text>
         <Text variant="display" as="h1" id="talk-heading">Talk to my AI representative</Text>
       </div>
     </div>
-    <ChatPanel client:load bundle={bundle} />
+    <ChatPanel client:load bundle={bundle} mode={mode} />
   </section>
 </Base>
 

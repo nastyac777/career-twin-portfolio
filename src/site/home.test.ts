@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import { LINKEDIN_URL } from "./site";
+import {
+  capabilities,
+  certifications,
+  contactLead,
+  editorialReview,
+  hero,
+  testimonials,
+  work,
+} from "./home";
+
+const FORBIDDEN = [
+  /roughly 13 years/i,
+  /\b10 years\b/i,
+  /\b13 years\b/i,
+  /\bArchitect\b/,
+  /contact form is built/i,
+  /Eliminated manual rework/i,
+  /instantly legible/i,
+  /\bproduction platform\b/i,
+  /1,000\+/,
+  /CLM-015/,
+  /CLM-001/,
+  /CLM-010/,
+];
+
+describe("C2.1 homepage content", () => {
+  it("uses the confirmed LinkedIn profile", () => {
+    expect(LINKEDIN_URL).toBe("https://www.linkedin.com/in/nastya-cranley/");
+  });
+
+  it("uses the proposed first-person hero and keeps it free of titles, durations, and outcome claims", () => {
+    expect(hero).toEqual({
+      eyebrow: "Knowledge systems & human-centered design",
+      display: "I make complex systems understandable.",
+      lead:
+        "I bring clarity to complex products through information architecture, knowledge systems, documentation, and human-centered design.",
+    });
+    const proposed = [hero.eyebrow, hero.display, hero.lead, contactLead, ...capabilities, ...work.map((item) => item.body)].join(" ");
+    for (const pattern of FORBIDDEN) expect(proposed).not.toMatch(pattern);
+    expect(proposed).not.toMatch(/\bNastya\b|\bShe\b|\bHer\b/);
+    expect(contactLead).toMatch(/reach me/);
+    expect(editorialReview.map((line) => line.id)).toEqual([
+      "hero-eyebrow",
+      "hero-display",
+      "hero-lead",
+      "work-seagen-title",
+      "work-axys-title",
+      "contact-lead",
+      "heading-work",
+      "heading-capabilities",
+      "heading-certificates",
+      "heading-testimonials",
+      "heading-contact",
+    ]);
+    expect(editorialReview.every((line) => line.state === "proposed")).toBe(true);
+  });
+
+  it("links both work cards without changing their descriptions", () => {
+    expect(work.map((item) => item.plannedRoute)).toEqual(["/work/seagen", "/work/axys"]);
+    expect(work.map((item) => item.logoAlt)).toEqual(["Seagen", "RedSail Technologies"]);
+    expect(work[0].body).toMatch(/Senior Systems Designer and Human-Centered Design Lead/);
+    expect(work[1].body).toMatch(/senior UX design capacity on AXYS/);
+    expect(work[0].href).toBe("/work/seagen");
+    expect(work[1].href).toBe("/work/axys");
+    expect(work[0].pending).toBeNull();
+    expect(work[1].pending).toBeNull();
+  });
+
+  it("uses the approved philosophy and method, not the pending capability list", () => {
+    expect(capabilities).toHaveLength(2);
+    expect(capabilities[0]).toMatch(/clear sources of truth/);
+    expect(capabilities[1]).toMatch(/human-centered research, information architecture/);
+    expect(capabilities.join(" ")).not.toMatch(/proficiency|Neo4j|retrieval-augmented/i);
+  });
+
+  it("links all seven certificates, including the existing PDF targets", () => {
+    expect(certifications).toHaveLength(7);
+    expect(certifications.map((item) => item.name)).toEqual([
+      "Nielsen Norman Group, UX Certified Master",
+      "AIPMM Certified Digital Product Manager",
+      "LUMA Institute Certified Practitioner",
+      "Google Data Analytics Certificate, Coursera",
+      "Google Business Intelligence Certificate, Coursera",
+      "Google Project Management Certificate, Coursera",
+      "IBM AI Developer Professional Certificate, Powered by Coursera",
+    ]);
+    expect(certifications[0].href).toMatch(/nng-ux-master-certificate-cranley__2__1\.pdf$/);
+    expect(certifications[2].href).toMatch(/certificateluma\.pdf$/);
+    expect(certifications[6].href).toBe(
+      "https://www.credly.com/badges/299a8441-6de5-4e1d-84a8-7a097de058a2/public_url",
+    );
+    for (const item of certifications) {
+      expect(item.href.startsWith("https://")).toBe(true);
+      expect(item.image.startsWith("/images/certs/")).toBe(true);
+    }
+  });
+
+  it("keeps the three quotations in their authors' voices, with names and without portraits", () => {
+    expect(testimonials.map((item) => item.name)).toEqual(["Ev Kara", "Judith Baker", "Tabb Stringer"]);
+    expect(testimonials[1].role).toMatch(/colleague/);
+    expect(testimonials[1].role).not.toMatch(/colleage/);
+    for (const item of testimonials) {
+      expect(item.quote.length).toBeGreaterThan(40);
+      expect("image" in item).toBe(false);
+    }
+  });
+});

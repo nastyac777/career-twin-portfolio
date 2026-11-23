@@ -1,0 +1,152 @@
+---
+import Base from "../../layouts/Base.astro";
+import Text from "../../components/ui/Text";
+import { axysNodes, type AxysNode, type Mark } from "../../site/axys";
+
+interface Section {
+  id: string;
+  nodes: AxysNode[];
+}
+
+function sectionId(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function headingText(node: Extract<AxysNode, { type: "heading" }>): string {
+  return node.runs.map((run) => run.text).join("");
+}
+
+const sections: Section[] = [];
+for (const node of axysNodes) {
+  const current = sections.at(-1);
+  if (node.type === "heading" && !node.page && current) {
+    sections.push({ id: sectionId(headingText(node)), nodes: [node] });
+  } else if (current) current.nodes.push(node);
+  else sections.push({ id: "opening", nodes: [node] });
+}
+
+const description =
+  "AXYS is a long-term-care pharmacy management platform spanning hundreds of interconnected workflows and screens.";
+---
+
+<Base title="AXYS · Nastya Cranley" description={description}>
+  <article class="case">
+    {
+      sections.map((section, index) => (
+        <section class:list={["section", index % 2 === 1 && "section--alt"]} id={section.id} aria-labelledby={`${section.id}-title`}>
+          <div class="container stack">
+            {section.nodes.map((node) => {
+              if (node.type === "heading") {
+                return (
+                  <>
+                    <Text variant={node.page ? "display" : "h2"} as={node.page ? "h1" : "h2"} id={`${section.id}-title`}>
+                      {node.runs.map((run) =>
+                        run.text.split("\n").map((line, lineIndex) => (lineIndex === 0 ? line : <>{" "}<br />{line}</>)),
+                      )}
+                    </Text>{" "}
+                  </>
+                );
+              }
+              if (node.type === "image") {
+                return (
+                  <img
+                    class={node.fit === "full" ? "figure figure--full" : "figure"}
+                    src={node.src}
+                    alt={node.alt}
+                  />
+                );
+              }
+              if (node.type === "video") {
+                return (
+                  <div class="video">
+                    <iframe src={node.src} title={node.title} allow="fullscreen" allowfullscreen loading="lazy" />
+                  </div>
+                );
+              }
+              if (node.type === "list") {
+                return (
+                  <>
+                    <ul>
+                      {node.items.map((item) => (
+                        <li>
+                          {item.runs.map((run: Mark) => (run.bold ? <strong>{run.text}</strong> : run.text))}
+                          {item.children ? (
+                            <>
+                              {" "}
+                              <ul>
+                                {item.children.map((child) => (
+                                  <li>
+                                    {child.runs.map((run: Mark) => (run.bold ? <strong>{run.text}</strong> : run.text))}
+                                    {" "}
+                                  </li>
+                                ))}
+                              </ul>
+                            </>
+                          ) : null}
+                          {" "}
+                        </li>
+                      ))}
+                    </ul>{" "}
+                  </>
+                );
+              }
+              return (
+                <>
+                  <Text>
+                    {node.runs.map((run) =>
+                      run.bold ? (
+                        <strong>
+                          {run.text.split("\n").map((line, lineIndex) => (lineIndex === 0 ? line : <>{" "}<br />{line}</>))}
+                        </strong>
+                      ) : (
+                        run.text.split("\n").map((line, lineIndex) => (lineIndex === 0 ? line : <>{" "}<br />{line}</>))
+                      ),
+                    )}
+                  </Text>{" "}
+                </>
+              );
+            })}
+          </div>
+        </section>
+      ))
+    }
+  </article>
+</Base>
+
+<style>
+  .figure {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+  }
+  .figure--full {
+    width: 100%;
+  }
+  .video {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .video iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+  ul ul {
+    margin-top: var(--space-3);
+  }
+  li + li {
+    margin-top: var(--space-3);
+  }
+</style>

@@ -24,9 +24,12 @@
 .chat__log:empty {
   display: none;
 }
-/* Keep the newest message clear of the dock when it is scrolled into view. */
-.chat__log > * {
-  scroll-margin-bottom: 11rem;
+/* The dock is sticky, so a tall answer can leave its citation row underneath it.
+   Scroll the citation row and the contact control, and keep a dock-sized gap. */
+.chat__log > *,
+.msg__meta,
+.msg__actions {
+  scroll-margin-bottom: 13rem;
 }
 
 /* Dock: full-width bottom bar with the field and the suggested questions. */
@@ -57,6 +60,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+.chat__mail {
+  color: var(--text);
+  text-decoration: none;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+.chat__mail:hover {
+  color: var(--label);
 }
 
 /* Messages */

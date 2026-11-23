@@ -25,6 +25,8 @@ function page(file: string): Document {
 let home: Document;
 let talk: Document;
 let gallery: Document;
+let seagen: Document;
+let axys: Document;
 
 beforeAll(async () => {
   delete process.env.TWIN_RELEASE;
@@ -32,6 +34,8 @@ beforeAll(async () => {
   home = page("index.html");
   talk = page("talk/index.html");
   gallery = page("gallery/index.html");
+  seagen = page("work/seagen/index.html");
+  axys = page("work/axys/index.html");
 }, 120_000);
 
 function navItems(doc: Document) {
@@ -63,7 +67,7 @@ describe.each([
     expect(talkLink.href).toBe("/talk");
     expect(email.href).toBe(`mailto:${CONTACT_EMAIL}`);
     expect(linkedin.href).toBe(LINKEDIN_URL);
-    expect(linkedin.href).toMatch(/^https:\/\/www\.linkedin\.com\//);
+    expect(linkedin.href).toBe("https://www.linkedin.com/in/nastya-cranley/");
   });
 
   it("opens LinkedIn in a new tab safely", () => {
@@ -118,6 +122,95 @@ describe("home page", () => {
     const sections = [...home.querySelectorAll("main > section")].map((s) => s.id);
     expect(sections[1]).toBe("work");
   });
+
+  it("replaces the mockup homepage and links both published case studies", () => {
+    const sections = [...home.querySelectorAll("main > section")].map((s) => s.id);
+    expect(sections).toEqual(["hero", "work", "expertise", "certifications", "testimonials", "contact"]);
+    const text = home.body.textContent ?? "";
+    expect(text).not.toMatch(/roughly 13 years|10 years|\bArchitect\b|Work item one|contact form/i);
+    expect(home.getElementById("hero")?.textContent).toContain("I make complex systems understandable.");
+    expect(home.getElementById("work")?.textContent).toMatch(/I worked as a Senior Systems Designer/);
+    expect(home.getElementById("work")?.textContent).not.toMatch(/\bNastya\b/);
+    expect(home.getElementById("expertise")?.textContent).toMatch(/My working philosophy/);
+    expect(home.getElementById("expertise")?.textContent).not.toMatch(/\bNastya\b|\bShe\b/);
+    expect(home.getElementById("contact")?.textContent).toMatch(/reach me/);
+    expect(home.getElementById("testimonials")?.textContent).toMatch(/Nastya Cranley/);
+    expect(
+      home.querySelector(
+        'a[href="https://www.credly.com/badges/299a8441-6de5-4e1d-84a8-7a097de058a2/public_url"]',
+      ),
+    ).not.toBeNull();
+    expect(text).toMatch(/Seagen/);
+    expect(text).toMatch(/RedSail Technologies/);
+    expect(home.querySelector("#axys-title")?.parentElement?.textContent).not.toMatch(/not published yet/);
+    expect(home.querySelector('a[href="/work/seagen"]')?.textContent).toMatch(/View Work/);
+    expect(home.querySelector('a[href="/work/axys"]')?.textContent).toMatch(/View Work/);
+    expect(home.querySelectorAll("#certifications a")).toHaveLength(7);
+    expect(home.querySelector('a[href$="nng-ux-master-certificate-cranley__2__1.pdf"]')).not.toBeNull();
+    expect(home.querySelector('a[href$="certificateluma.pdf"]')).not.toBeNull();
+    expect(home.querySelectorAll("#testimonials img")).toHaveLength(0);
+    expect(home.querySelectorAll("#testimonials blockquote")).toHaveLength(3);
+    expect(home.querySelector("#contact form, #contact input, #contact textarea, #contact button")).toBeNull();
+    expect(home.querySelector('#contact a[href^="mailto:"]')?.getAttribute("href")).toBe(`mailto:${CONTACT_EMAIL}`);
+    const images = [...home.querySelectorAll("main img")];
+    expect(images.length).toBeGreaterThan(0);
+    for (const image of images) expect(image.getAttribute("alt")).not.toBeNull();
+  });
+});
+
+describe("Seagen case study", () => {
+  it("preserves the published wording in order and shows every figure", () => {
+    const article = seagen.querySelector("article.case");
+    expect(article).not.toBeNull();
+    const visible = (article?.textContent ?? "").replace(/\s+/g, " ");
+    const published = readFileSync(path.join(__dirname, "seagen.published.txt"), "utf8").trim();
+    let cursor = 0;
+    for (const part of published.split("\n\n")) {
+      const needle = part.replace(/\s+/g, " ").trim();
+      const at = visible.indexOf(needle, cursor);
+      expect(at, needle.slice(0, 80)).toBeGreaterThanOrEqual(cursor);
+      cursor = at + needle.length;
+    }
+    expect(seagen.querySelector("h1")?.textContent).toBe("Enterprise Reporting Architecture");
+    expect(article?.querySelector('a[href="/#work"]')).toBeNull();
+    const images = [...(article?.querySelectorAll("img") ?? [])];
+    expect(images).toHaveLength(20);
+    for (const image of images) {
+      const alt = image.getAttribute("alt");
+      expect(alt).toBeTruthy();
+      expect(alt).not.toBe("Picture");
+    }
+    expect(seagen.querySelector('a[href="/work/axys"]')).toBeNull();
+  });
+});
+
+describe("AXYS case study", () => {
+  it("preserves the published wording in order and shows every figure", () => {
+    const article = axys.querySelector("article.case");
+    expect(article).not.toBeNull();
+    const visible = (article?.textContent ?? "").replace(/\s+/g, " ");
+    const published = readFileSync(path.join(__dirname, "axys.published.txt"), "utf8").trim();
+    let cursor = 0;
+    for (const part of published.split("\n\n")) {
+      const needle = part.replace(/\s+/g, " ").trim();
+      const at = visible.indexOf(needle, cursor);
+      expect(at, needle.slice(0, 80)).toBeGreaterThanOrEqual(cursor);
+      cursor = at + needle.length;
+    }
+    expect(axys.querySelector("h1")?.textContent).toBe("AXYS");
+    expect(article?.querySelector('a[href="/#work"]')).toBeNull();
+    expect(article?.querySelector("iframe")?.getAttribute("src")).toBe(
+      "https://www.youtube.com/embed/8DDc6MjmW4w?wmode=opaque",
+    );
+    const images = [...(article?.querySelectorAll("img") ?? [])];
+    expect(images).toHaveLength(18);
+    for (const image of images) {
+      const alt = image.getAttribute("alt");
+      expect(alt).toBeTruthy();
+      expect(alt).not.toBe("Picture");
+    }
+    expect(axys.querySelector('a[href="/work/seagen"]')).toBeNull();
+  });
 });
 
 describe("/talk page", () => {
@@ -125,6 +218,7 @@ describe("/talk page", () => {
     const h1s = [...talk.querySelectorAll("h1")];
     expect(h1s).toHaveLength(1);
     expect(h1s[0].textContent).toBe("Talk to my AI representative");
+    expect(talk.querySelector(".stack")?.textContent).toContain("Beta");
   });
 
   it("puts the AI Career Digital Twin label above it, on the dark theme", () => {
@@ -160,6 +254,7 @@ describe("/talk page", () => {
     expect(talk.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("noindex");
     expect(talk.body.textContent).toMatch(/Local preview/);
     expect(talk.body.textContent).toMatch(/approved claims/);
+    expect(talk.body.textContent).not.toMatch(/does not save the question/);
     expect(talk.body.textContent).toMatch(/b1-72c4df500550/);
     expect(talk.body.textContent).toMatch(/What did Nastya do at Seagen\?/);
     const props = talk.querySelector("astro-island")?.getAttribute("props") ?? "";
@@ -230,7 +325,7 @@ describe("sticky layout (built CSS)", () => {
     expect(css).toMatch(/\.chat__dock\s+\.suggested[^{]*\{[^}]*overflow-x:\s*auto/);
   });
 
-  it("keeps the newest answer clear of the dock when scrolled into view", () => {
-    expect(css).toMatch(/scroll-margin-bottom:/);
+  it("keeps the citation row and contact control clear of the sticky dock", () => {
+    expect(css).toMatch(/\.msg__meta[^{]*\.msg__actions[^{]*\{[^}]*scroll-margin-bottom:\s*13rem/);
   });
 });
