@@ -66,26 +66,28 @@ const certFit = {
     </div>
   </section>
 
-  <section class="section section--alt" id="testimonials" aria-labelledby="testimonials-heading">
+  <section class="section section--alt" id="testimonials" aria-label="Testimonials">
     <div class="container stack">
       <Eyebrow>Testimonials</Eyebrow>
-      <Text variant="h2" id="testimonials-heading">Recommendations</Text>
       <div class="quote-grid">
         {
           testimonials.map((item) => (
             <Card>
-              <figure class="stack">
+              <figure class="quote">
+                <div class="quote__by">
+                  <img class="quote__photo" src={item.image} alt="" />
+                  <figcaption class="stack">
+                    <Text variant="label" as="p">
+                      {item.name}
+                    </Text>
+                    <Text variant="small" muted>
+                      {item.role}
+                    </Text>
+                  </figcaption>
+                </div>
                 <blockquote>
-                  <Text>{item.quote}</Text>
+                  <Text>“{item.quote}”</Text>
                 </blockquote>
-                <figcaption class="stack">
-                  <Text variant="label" as="p">
-                    {item.name}
-                  </Text>
-                  <Text variant="small" muted>
-                    {item.role}
-                  </Text>
-                </figcaption>
               </figure>
             </Card>
           ))
@@ -135,8 +137,28 @@ const certFit = {
     min-width: 0;
   }
   .stack > .work-grid,
-  .stack > .principle-grid {
+  .stack > .principle-grid,
+  .stack > .quote-grid {
     margin-top: var(--space-7);
+  }
+  .quote {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin: 0;
+  }
+  .quote__by {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .quote__photo {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 20%;
+    flex: none;
   }
   .principle-grid {
     display: grid;

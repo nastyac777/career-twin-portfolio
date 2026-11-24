@@ -143,6 +143,8 @@ describe("home page", () => {
     );
     expect(home.getElementById("contact")?.textContent).toMatch(/reach me/);
     expect(home.getElementById("testimonials")?.textContent).toMatch(/Nastya Cranley/);
+    expect(home.getElementById("testimonials")?.textContent).not.toMatch(/Recommendations/);
+    expect(home.getElementById("testimonials")?.textContent).toMatch(/“/);
     expect(
       home.querySelector(
         'a[href="https://www.credly.com/badges/299a8441-6de5-4e1d-84a8-7a097de058a2/public_url"]',
@@ -156,7 +158,11 @@ describe("home page", () => {
     expect(home.querySelectorAll("#certifications a")).toHaveLength(7);
     expect(home.querySelector('a[href$="nng-ux-master-certificate-cranley__2__1.pdf"]')).not.toBeNull();
     expect(home.querySelector('a[href$="certificateluma.pdf"]')).not.toBeNull();
-    expect(home.querySelectorAll("#testimonials img")).toHaveLength(0);
+    expect([...home.querySelectorAll("#testimonials img")].map((img) => img.getAttribute("src"))).toEqual([
+      "/images/people/ev-kara.png",
+      "/images/people/judith-baker.png",
+      "/images/people/tabb-stringer.png",
+    ]);
     expect(home.querySelectorAll("#testimonials blockquote")).toHaveLength(3);
     expect(home.querySelector("#contact form, #contact input, #contact textarea, #contact button")).toBeNull();
     expect(home.querySelector('#contact a[href^="mailto:"]')?.getAttribute("href")).toBe(`mailto:${CONTACT_EMAIL}`);

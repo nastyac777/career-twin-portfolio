@@ -52,7 +52,6 @@ describe("C2.1 homepage content", () => {
       "contact-lead",
       "heading-work",
       "heading-capabilities",
-      "heading-testimonials",
       "heading-contact",
     ]);
     expect(editorialReview.every((line) => line.state === "proposed")).toBe(true);
@@ -109,13 +108,18 @@ describe("C2.1 homepage content", () => {
     }
   });
 
-  it("keeps the three quotations in their authors' voices, with names and without portraits", () => {
+  it("keeps the three quotations in their authors' voices, with names and portraits", () => {
     expect(testimonials.map((item) => item.name)).toEqual(["Ev Kara", "Judith Baker", "Tabb Stringer"]);
+    expect(testimonials.map((item) => item.image)).toEqual([
+      "/images/people/ev-kara.png",
+      "/images/people/judith-baker.png",
+      "/images/people/tabb-stringer.png",
+    ]);
     expect(testimonials[1].role).toMatch(/colleague/);
     expect(testimonials[1].role).not.toMatch(/colleage/);
     for (const item of testimonials) {
       expect(item.quote.length).toBeGreaterThan(40);
-      expect("image" in item).toBe(false);
+      expect(item.quote.startsWith("“")).toBe(false);
     }
   });
 });

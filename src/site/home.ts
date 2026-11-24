@@ -35,7 +35,6 @@ export const editorialReview: ReviewedLine[] = [
   },
   { id: "heading-work", state: "proposed", text: "Selected Work" },
   { id: "heading-capabilities", state: "proposed", text: "My Core Principles" },
-  { id: "heading-testimonials", state: "proposed", text: "Recommendations" },
   { id: "heading-contact", state: "proposed", text: "Email me" },
 ];
 
@@ -152,18 +151,21 @@ export const certifications = [
 export const testimonials = [
   {
     name: "Ev Kara",
+    image: "/images/people/ev-kara.png",
     role: "Former manager, UX Director, Seagen",
     quote:
       "I had the pleasure of having Nastya Cranley on my team at Seagen over the last year. She's been patient and flexible, as projects and goals changed repeatedly. Her collaboration and accountability to strive for excellence in an agile context were invaluable! Nastya is adept in working iteratively, applying HCD principles when conducting research to understand requirements, business goals as well as producing great designs that reflect the insights learned. All the while, Nastya proactively helped the broader team set priorities, facilitate decisions and meet deadlines. I hope that I am fortunate enough to work with Nastya again!",
   },
   {
     name: "Judith Baker",
+    image: "/images/people/judith-baker.png",
     role: "Former colleague, Sr Product Analyst, RedSail Technologies",
     quote:
       "Working with Nastya made it exciting to go to the office. Nastya is dedicated to understanding user needs and brings the user into the center of the design process. She has the ability to translate complex requirements into intuitive, appealing, and engaging designs. She helps the team (remote and on-site) understand design systems and processes that helps the team move forward in their application design. She collaborates and brainstorms ideas that result in resolving complex UI/UX problems in a way that receives agreement from the entire team. I truly hope that we'll be able to work together again!",
   },
   {
     name: "Tabb Stringer",
+    image: "/images/people/tabb-stringer.png",
     role: "Former manager, VP of Product, RedSail Technologies",
     quote:
       "During her tenure as Senior UX designer for AXYS, Nastya designed intuitive and engaging user experiences. Her keen eye for detail and dedication to understanding user needs were evident in every aspect of her design process. Nastya demonstrated true leadership by developing a design standard and educating others on the benefits of adopting it. Her commitment to ensuring a cohesive and seamless user experience across different platforms greatly contributed to our products' overall quality and professionalism. Nastya was also an exceptional mentor to our junior UX designers. Her guidance and support helped them develop their skills and integrate effectively into our team.",
