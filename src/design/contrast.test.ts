@@ -25,7 +25,8 @@ describe("text pairs meet 4.5:1", () => {
     ["indigo", "paper-dim"],
     ["ochre-text", "paper"],
     ["ochre-text", "paper-dim"],
-    ["paper", "ochre-text"], // button label on the berry action fill
+    ["paper", "ochre-text"], // button label on the berry action fill, and the hero headline on burgundy
+    ["line", "ochre-text"], // muted hero text on the burgundy field
     ["paper-on-dark", "dark-bg"],
     ["paper-on-dark", "dark-card"],
     ["dark-muted", "dark-bg"],

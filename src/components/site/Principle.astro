@@ -1,0 +1,27 @@
+---
+import Text from "../ui/Text";
+import type { Principle as PrincipleItem } from "../../site/home";
+
+interface Props {
+  item: PrincipleItem;
+}
+const { item } = Astro.props;
+---
+
+<div class="principle">
+  <Text variant="h3" id={`${item.id}-title`}>
+    {item.title}
+  </Text>
+  <Text>{item.text}</Text>
+</div>
+
+<style>
+  .principle {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .principle :global(.t--h3) {
+    text-transform: uppercase;
+  }
+</style>

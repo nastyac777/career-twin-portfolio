@@ -1,26 +1,19 @@
 ---
-import Button from "../ui/Button";
-import Eyebrow from "../ui/Eyebrow";
 import HeroGraphic from "../ui/HeroGraphic";
 import Text from "../ui/Text";
 import { hero } from "../../site/home";
 ---
 
-<section class="section hero" id="hero" aria-labelledby="hero-heading">
+<section class="section hero" id="hero" data-theme="burgundy" aria-labelledby="hero-heading">
   <div class="container hero__inner">
     <div class="hero__copy stack">
       <!-- Proposed positioning. Not an approved claim. See editorialReview in site/home.ts. -->
-      <Eyebrow>{hero.eyebrow}</Eyebrow>
       <Text variant="display" id="hero-heading">
         {hero.display}
       </Text>
-      <Text variant="body" muted class="hero__lead">
-        {hero.lead}
+      <Text variant="body" muted class="hero__topics">
+        {hero.topics}
       </Text>
-      <div class="cluster hero__cta">
-        <Button href="#work">Explore My Work →</Button>
-        <Button href="/talk" variant="secondary">Ask My AI Representative</Button>
-      </div>
     </div>
     <div class="hero__art">
       <HeroGraphic size={300} />
@@ -30,36 +23,37 @@ import { hero } from "../../site/home";
 
 <style>
   .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* Twice the previous band: 5rem of padding each side plus the title block. */
+    min-height: calc(var(--space-8) * 6);
     padding-block: var(--space-8);
+    border-bottom: 0;
   }
   .hero__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: var(--space-7);
-    align-items: center;
-  }
-  .hero__copy :global(.t--display) {
-    max-width: 12em;
-  }
-  .hero__lead {
-    max-width: 28rem;
-  }
-  .hero__cta {
-    margin-top: var(--space-5);
-  }
-  .hero__art {
     display: flex;
     justify-content: center;
+  }
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .hero__copy :global(.t--display) {
+    max-width: 14em;
+  }
+  .hero__topics {
+    max-width: 40rem;
+  }
+  /* Hidden for now. The drawing stays in the page so it can come back. */
+  .hero__art {
+    display: none;
   }
   @media (max-width: 56rem) {
     .hero {
       padding-block: var(--space-7);
-    }
-    .hero__inner {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .hero__art {
-      justify-content: flex-start;
     }
   }
 </style>

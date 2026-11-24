@@ -14,31 +14,27 @@ export interface ReviewedLine {
 }
 
 export const hero = {
-  eyebrow: "Knowledge systems & human-centered design",
-  display: "I make complex systems understandable.",
-  lead:
-    "I bring clarity to complex products through information architecture, knowledge systems, documentation, and human-centered design.",
+  display: "Knowledge & Systems Design",
+  topics: "Information Architecture · Systems Thinking · Enablement · AI Orchestration",
 };
 
 /** Wording that is not an approved claim and needs Nastya's editorial review. */
 export const editorialReview: ReviewedLine[] = [
-  { id: "hero-eyebrow", state: "proposed", text: hero.eyebrow },
   { id: "hero-display", state: "proposed", text: hero.display },
-  { id: "hero-lead", state: "proposed", text: hero.lead },
+  { id: "hero-topics", state: "proposed", text: hero.topics },
   {
     id: "work-seagen-title",
     state: "proposed",
-    text: "Power BI reporting design system",
+    text: "Solving Report Chaos in Cancer Research",
   },
-  { id: "work-axys-title", state: "proposed", text: "AXYS" },
+  { id: "work-axys-title", state: "proposed", text: "Knowledge System for LTC Pharmacy Platform" },
   {
     id: "contact-lead",
     state: "proposed",
     text: "Email is the way to reach me. This page does not collect or send a message.",
   },
-  { id: "heading-work", state: "proposed", text: "Selected work" },
-  { id: "heading-capabilities", state: "proposed", text: "How I work" },
-  { id: "heading-certificates", state: "proposed", text: "Certificates" },
+  { id: "heading-work", state: "proposed", text: "Selected Work" },
+  { id: "heading-capabilities", state: "proposed", text: "My Core Principles" },
   { id: "heading-testimonials", state: "proposed", text: "Recommendations" },
   { id: "heading-contact", state: "proposed", text: "Email me" },
 ];
@@ -50,6 +46,7 @@ export interface WorkCard {
   logoAlt: string;
   title: string;
   body: string;
+  topics: string;
   href: string | null;
   pending: string | null;
 }
@@ -60,8 +57,9 @@ export const work: WorkCard[] = [
     plannedRoute: "/work/seagen",
     logo: "/images/seagen-logo.png",
     logoAlt: "Seagen",
-    title: "Power BI reporting design system",
-    body: "At Seagen (now part of Pfizer), I worked as a Senior Systems Designer and Human-Centered Design Lead on a Power BI report design system.",
+    title: "Solving Report Chaos in Cancer Research",
+    body: "Built a scalable self-serve reporting system for 1,000+ Power BI reports",
+    topics: "Documentation • Research • Data Visualization • Design System • Enablement",
     href: "/work/seagen",
     pending: null,
   },
@@ -70,16 +68,36 @@ export const work: WorkCard[] = [
     plannedRoute: "/work/axys",
     logo: "/images/redsail-logo.png",
     logoAlt: "RedSail Technologies",
-    title: "AXYS",
-    body: "At RedSail Technologies, I worked in a senior UX design capacity on AXYS, a long-term-care pharmacy management platform, joining early in its development. My responsibilities extended across user research, information architecture, requirements and workflow analysis, documentation, design-system development, and cross-functional collaboration. I helped establish shared design practices, reusable components, and documentation that supported product and engineering teams.",
+    title: "Knowledge System for LTC Pharmacy Platform",
+    body: "Translated pharmacy domain expertise into structured systems that product and engineering teams could build on.",
+    topics: "Informational Architecture • User Enablement System • Documentation • Governance",
     href: "/work/axys",
     pending: null,
   },
 ];
 
-export const capabilities = [
-  "My working philosophy emphasizes clear sources of truth, human-centered design, explicit ownership boundaries, scalable architecture, and documentation that enables teams to work independently. I believe that important decisions should become reusable organizational knowledge, and that user needs, domain constraints, and system relationships should inform architecture throughout development.",
-  "I approach complex problems by moving between detailed analysis and system-level understanding. I examine workflows, relationships, dependencies, ownership boundaries, and user needs to identify gaps, bottlenecks, and opportunities for improvement. My methods combine human-centered research, information architecture, component-driven design, documentation, and scalability considerations throughout the development process.",
+export interface Principle {
+  id: string;
+  title: string;
+  text: string;
+}
+
+export const principles: Principle[] = [
+  {
+    id: "documentation",
+    title: "Documentation and knowledge",
+    text: "Every system needs a source of truth that teams and AI can build on.",
+  },
+  {
+    id: "enablement",
+    title: "Team enablement",
+    text: "The goal is teams that can work without me in the room.",
+  },
+  {
+    id: "structure",
+    title: "Structured over improvised",
+    text: "Decisions documented become assets. Decisions undocumented become debt.",
+  },
 ];
 
 /** IBM badge. Credly URL supplied by Nastya on November 22, 2026. */
@@ -88,36 +106,43 @@ export const IBM_CERTIFICATE_URL =
 
 export const certifications = [
   {
+    id: "nng",
     name: "Nielsen Norman Group, UX Certified Master",
     href: "https://www.nastyacranley.com/uploads/1/4/8/0/148035542/nng-ux-master-certificate-cranley__2__1.pdf",
     image: "/images/certs/nng-ux-master.png",
   },
   {
+    id: "aipmm",
     name: "AIPMM Certified Digital Product Manager",
     href: "https://certificates.aipmm.com/d8fe47dc-04df-40cd-a22a-340e945877cc#gs.8xnhl2",
     image: "/images/certs/aipmm-product-manager.png",
   },
   {
+    id: "luma",
     name: "LUMA Institute Certified Practitioner",
     href: "https://www.nastyacranley.com/uploads/1/4/8/0/148035542/certificateluma.pdf",
     image: "/images/certs/luma-practitioner.png",
   },
   {
+    id: "google-analytics",
     name: "Google Data Analytics Certificate, Coursera",
     href: "https://www.credly.com/badges/6557488d-04e8-4d94-b81e-f2dc5038cd78",
     image: "/images/certs/google-data-analytics.png",
   },
   {
+    id: "google-bi",
     name: "Google Business Intelligence Certificate, Coursera",
     href: "https://www.credly.com/badges/35f50e5c-b0e0-40c7-8100-25fe1680765c/public_url",
     image: "/images/certs/google-business-intelligence.png",
   },
   {
+    id: "google-pm",
     name: "Google Project Management Certificate, Coursera",
     href: "https://www.credly.com/badges/f1c453ee-46dd-48ab-80dc-eb78d1e8f970/public_url",
     image: "/images/certs/google-project-management.png",
   },
   {
+    id: "ibm",
     name: "IBM AI Developer Professional Certificate, Powered by Coursera",
     href: IBM_CERTIFICATE_URL,
     image: "/images/certs/ibm-ai-developer.png",

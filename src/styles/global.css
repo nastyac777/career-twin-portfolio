@@ -91,7 +91,8 @@ main {
   align-items: center;
   gap: var(--space-3);
 }
-[data-theme="dark"] {
+[data-theme="dark"],
+[data-theme="burgundy"] {
   background: var(--bg);
   color: var(--text);
 }

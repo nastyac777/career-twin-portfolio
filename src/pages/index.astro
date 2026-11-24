@@ -1,63 +1,50 @@
 ---
 import Base from "../layouts/Base.astro";
 import Hero from "../components/site/Hero.astro";
+import WorkCard from "../components/site/WorkCard.astro";
+import Principle from "../components/site/Principle.astro";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import Eyebrow from "../components/ui/Eyebrow";
 import Text from "../components/ui/Text";
-import { capabilities, certifications, contactLead, testimonials, work } from "../site/home";
+import { certifications, contactLead, principles, testimonials, work } from "../site/home";
 import { CONTACT_EMAIL } from "../site/site";
+
+/** How much of the shared frame each badge uses. Solid marks sit smaller so they do not outweigh the detailed ones. */
+const certFit = {
+  nng: 1,
+  aipmm: 0.78,
+  luma: 1,
+  "google-analytics": 1,
+  "google-bi": 1,
+  "google-pm": 1,
+  ibm: 0.86,
+} as const;
 ---
 
 <Base title="Nastya Cranley — Career Digital Twin">
   <Hero />
 
-  <section class="section" id="work" aria-labelledby="work-heading">
+  <section class="section" id="work" aria-label="Selected Work">
     <div class="container stack">
-      <Eyebrow>Work</Eyebrow>
-      <Text variant="h2" id="work-heading">Selected work</Text>
+      <Eyebrow>Selected Work</Eyebrow>
       <div class="work-grid">
-        {
-          work.map((item) => (
-            <Card>
-              <article class="stack" aria-labelledby={`${item.id}-title`}>
-                <img class="logo" src={item.logo} alt={item.logoAlt} width="280" height="70" />
-                <Text variant="h3" id={`${item.id}-title`}>
-                  {item.title}
-                </Text>
-                <Text>{item.body}</Text>
-                {item.href ? (
-                  <a href={item.href}>
-                    <Text variant="small" as="span">
-                      View Work
-                    </Text>
-                  </a>
-                ) : (
-                  <Text variant="small" muted>
-                    {item.pending}
-                  </Text>
-                )}
-              </article>
-            </Card>
-          ))
-        }
+        {work.map((item) => <WorkCard item={item} />)}
       </div>
     </div>
   </section>
 
-  <section class="section section--alt" id="expertise" aria-labelledby="expertise-heading">
-    <div class="container stack">
-      <Eyebrow>Capabilities</Eyebrow>
-      <Text variant="h2" id="expertise-heading">How I work</Text>
-      {capabilities.map((paragraph) => <Text>{paragraph}</Text>)}
+  <section class="section principles" id="expertise" aria-label="My Core Principles">
+    <div class="principles-band">
+      <div class="container stack">
+        <Eyebrow>My Core Principles</Eyebrow>
+        <div class="principle-grid">
+          {principles.map((item) => <Principle item={item} />)}
+        </div>
+      </div>
     </div>
-  </section>
-
-  <section class="section" id="certifications" aria-labelledby="certifications-heading">
-    <div class="container stack">
-      <Eyebrow>Certifications</Eyebrow>
-      <Text variant="h2" id="certifications-heading">Certificates</Text>
-      <ul class="cert-grid">
+    <div class="container">
+      <ul class="cert-row" id="certifications" aria-label="Certifications">
         {
           certifications.map((item) => (
             <li>
@@ -68,10 +55,9 @@ import { CONTACT_EMAIL } from "../site/site";
                 rel="noopener noreferrer"
                 aria-label={`${item.name} (opens in a new tab)`}
               >
-                <img src={item.image} alt="" width="160" height="160" />
-                <Text variant="small" as="span">
-                  {item.name}
-                </Text>
+                <div class="cert__box" style={`--cert-fit: ${certFit[item.id]}`}>
+                  <img src={item.image} alt="" />
+                </div>
               </a>
             </li>
           ))
@@ -123,44 +109,59 @@ import { CONTACT_EMAIL } from "../site/site";
 </Base>
 
 <style>
+  .principles.section {
+    padding-block: 0;
+  }
+  .principles-band {
+    background: var(--bg-alt);
+    padding-block: var(--space-8);
+  }
   .work-grid,
   .quote-grid,
-  .cert-grid {
+  .cert-row {
     display: grid;
     gap: var(--space-5);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .cert-grid {
+  .cert-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(var(--space-4), 2.5vw, var(--space-6));
+    align-items: start;
+    margin-block: var(--space-8);
   }
-  .logo {
-    display: block;
-    width: auto;
-    max-width: 16rem;
-    height: 2.75rem;
-    object-fit: contain;
-    object-position: left center;
+  .cert-row > li {
+    min-width: 0;
+  }
+  .stack > .work-grid,
+  .stack > .principle-grid {
+    margin-top: var(--space-7);
+  }
+  .principle-grid {
+    display: grid;
+    gap: var(--space-7);
   }
   .cert {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-3);
-    min-height: 2.75rem;
-    color: var(--text);
+    display: block;
+    width: 100%;
     text-decoration: none;
   }
-  .cert img {
-    width: auto;
-    max-width: 100%;
-    height: 6.75rem;
-    object-fit: contain;
-    object-position: left center;
+  .cert__box {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 9%;
   }
-  .cert:hover :global(.t) {
-    color: var(--label);
+  .cert__box img {
+    display: block;
+    width: calc(var(--cert-fit) * 100%);
+    height: calc(var(--cert-fit) * 100%);
+    object-fit: contain;
+  }
+  .cert:hover img {
+    opacity: 0.82;
   }
   blockquote {
     margin: 0;
@@ -172,13 +173,13 @@ import { CONTACT_EMAIL } from "../site/site";
     .work-grid {
       grid-template-columns: 1fr 1fr;
     }
-    .cert-grid {
-      grid-template-columns: repeat(3, 1fr);
+    .principle-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-  @media (min-width: 64rem) {
-    .cert-grid {
-      grid-template-columns: repeat(4, 1fr);
+  @media (min-width: 48rem) {
+    .cert-row {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
     }
   }
 </style>

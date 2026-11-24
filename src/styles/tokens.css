@@ -88,6 +88,22 @@
   --header-height: 3rem;
 }
 
+/* Burgundy field: the hero and the menu. Same remap, so type and actions invert together. */
+[data-theme="burgundy"] {
+  --bg: var(--ochre-text);
+  --text: var(--paper);
+  --text-muted: var(--line);
+  --text-faint: var(--line);
+  --link: var(--paper);
+  --label: var(--paper);
+  --decor: var(--paper);
+  --focus: var(--paper);
+  --action: var(--paper);
+  --action-hover: var(--paper-dim);
+  --action-text: var(--ochre-text);
+  --inset: color-mix(in srgb, var(--paper) 12%, var(--ochre-text));
+}
+
 /* Dark theme: remaps semantic tokens only. Components do not change. */
 [data-theme="dark"] {
   --bg: var(--dark-bg);

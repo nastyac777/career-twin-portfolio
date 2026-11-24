@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LINKEDIN_URL } from "./site";
 import {
-  capabilities,
+  principles,
   certifications,
   contactLead,
   editorialReview,
@@ -19,7 +19,6 @@ const FORBIDDEN = [
   /Eliminated manual rework/i,
   /instantly legible/i,
   /\bproduction platform\b/i,
-  /1,000\+/,
   /CLM-015/,
   /CLM-001/,
   /CLM-010/,
@@ -30,49 +29,62 @@ describe("C2.1 homepage content", () => {
     expect(LINKEDIN_URL).toBe("https://www.linkedin.com/in/nastya-cranley/");
   });
 
-  it("uses the proposed first-person hero and keeps it free of titles, durations, and outcome claims", () => {
+  it("uses the proposed hero and keeps it free of titles, durations, and outcome claims", () => {
     expect(hero).toEqual({
-      eyebrow: "Knowledge systems & human-centered design",
-      display: "I make complex systems understandable.",
-      lead:
-        "I bring clarity to complex products through information architecture, knowledge systems, documentation, and human-centered design.",
+      display: "Knowledge & Systems Design",
+      topics: "Information Architecture · Systems Thinking · Enablement · AI Orchestration",
     });
-    const proposed = [hero.eyebrow, hero.display, hero.lead, contactLead, ...capabilities, ...work.map((item) => item.body)].join(" ");
+    const proposed = [
+      hero.display,
+      hero.topics,
+      contactLead,
+      ...principles.flatMap((item) => [item.title, item.text]),
+      ...work.flatMap((item) => [item.title, item.body, item.topics]),
+    ].join(" ");
     for (const pattern of FORBIDDEN) expect(proposed).not.toMatch(pattern);
     expect(proposed).not.toMatch(/\bNastya\b|\bShe\b|\bHer\b/);
     expect(contactLead).toMatch(/reach me/);
     expect(editorialReview.map((line) => line.id)).toEqual([
-      "hero-eyebrow",
       "hero-display",
-      "hero-lead",
+      "hero-topics",
       "work-seagen-title",
       "work-axys-title",
       "contact-lead",
       "heading-work",
       "heading-capabilities",
-      "heading-certificates",
       "heading-testimonials",
       "heading-contact",
     ]);
     expect(editorialReview.every((line) => line.state === "proposed")).toBe(true);
   });
 
-  it("links both work cards without changing their descriptions", () => {
+  it("links both work cards to their case studies", () => {
     expect(work.map((item) => item.plannedRoute)).toEqual(["/work/seagen", "/work/axys"]);
     expect(work.map((item) => item.logoAlt)).toEqual(["Seagen", "RedSail Technologies"]);
-    expect(work[0].body).toMatch(/Senior Systems Designer and Human-Centered Design Lead/);
-    expect(work[1].body).toMatch(/senior UX design capacity on AXYS/);
+    expect(work[0].title).toBe("Solving Report Chaos in Cancer Research");
+    expect(work[0].body).toBe("Built a scalable self-serve reporting system for 1,000+ Power BI reports");
+    expect(work[0].topics).toBe("Documentation • Research • Data Visualization • Design System • Enablement");
+    expect(work[1].title).toBe("Knowledge System for LTC Pharmacy Platform");
+    expect(work[1].body).toBe(
+      "Translated pharmacy domain expertise into structured systems that product and engineering teams could build on.",
+    );
+    expect(work[1].topics).toBe("Informational Architecture • User Enablement System • Documentation • Governance");
     expect(work[0].href).toBe("/work/seagen");
     expect(work[1].href).toBe("/work/axys");
     expect(work[0].pending).toBeNull();
     expect(work[1].pending).toBeNull();
   });
 
-  it("uses the approved philosophy and method, not the pending capability list", () => {
-    expect(capabilities).toHaveLength(2);
-    expect(capabilities[0]).toMatch(/clear sources of truth/);
-    expect(capabilities[1]).toMatch(/human-centered research, information architecture/);
-    expect(capabilities.join(" ")).not.toMatch(/proficiency|Neo4j|retrieval-augmented/i);
+  it("states three core principles without the old capability list", () => {
+    expect(principles.map((item) => item.title)).toEqual([
+      "Documentation and knowledge",
+      "Team enablement",
+      "Structured over improvised",
+    ]);
+    expect(principles[0].text).toBe("Every system needs a source of truth that teams and AI can build on.");
+    expect(principles[1].text).toBe("The goal is teams that can work without me in the room.");
+    expect(principles[2].text).toBe("Decisions documented become assets. Decisions undocumented become debt.");
+    expect(principles.map((item) => item.text).join(" ")).not.toMatch(/proficiency|Neo4j|retrieval-augmented/i);
   });
 
   it("links all seven certificates, including the existing PDF targets", () => {

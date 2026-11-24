@@ -16,6 +16,20 @@
   stroke: var(--indigo);
   stroke-width: 1.4;
 }
+/* Indigo and berry marks disappear on the burgundy field, so the same drawings read in light. */
+[data-theme="burgundy"] .graphic__links {
+  stroke: var(--paper);
+  opacity: 0.55;
+}
+[data-theme="burgundy"] .node--filled,
+[data-theme="burgundy"] .node--berry {
+  fill: var(--paper);
+}
+[data-theme="burgundy"] .node--outline,
+[data-theme="burgundy"] .logo-mark__ring,
+[data-theme="burgundy"] .logo-mark__link {
+  stroke: var(--paper);
+}
 .logo-mark__ring {
   fill: none;
   stroke: var(--indigo);

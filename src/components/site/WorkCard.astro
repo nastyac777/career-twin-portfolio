@@ -1,0 +1,86 @@
+---
+import Button from "../ui/Button";
+import Card from "../ui/Card";
+import Text from "../ui/Text";
+import type { WorkCard as WorkItem } from "../../site/home";
+
+interface Props {
+  item: WorkItem;
+}
+const { item } = Astro.props;
+---
+
+<!-- Five slots share rows with the other cards, so title, description, bullets, and button line up. -->
+<article class="work-card" aria-labelledby={`${item.id}-title`}>
+  <Card>
+    <div class="work-card__logo">
+      <img class={`logo logo--${item.id}`} src={item.logo} alt={item.logoAlt} width="280" height="70" />
+    </div>
+    <div class="work-card__title">
+      <Text variant="h3" id={`${item.id}-title`}>
+        {item.title}
+      </Text>
+    </div>
+    <div class="work-card__body">
+      <Text>{item.body}</Text>
+    </div>
+    <div class="work-card__topics">
+      <Text variant="small" muted>
+        {item.topics}
+      </Text>
+    </div>
+    <div class="work-card__action">
+      {
+        item.href ? (
+          <Button href={item.href}>View Work</Button>
+        ) : (
+          <Text variant="small" muted>
+            {item.pending}
+          </Text>
+        )
+      }
+    </div>
+  </Card>
+</article>
+
+<style>
+  .work-card {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+  }
+  .work-card :global(.card) {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    padding: var(--space-6);
+  }
+  .work-card__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .work-card__topics :global(.t) {
+    font-family: var(--font-body);
+  }
+  .work-card__action {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--space-5);
+  }
+  .logo {
+    display: block;
+    width: auto;
+    object-fit: contain;
+    object-position: center;
+  }
+  /* Seagen's word fills its file. RedSail's lockup is shorter, so it needs a taller box to match. */
+  .logo--seagen {
+    height: 2.5rem;
+    max-width: 12rem;
+  }
+  .logo--axys {
+    height: 4.25rem;
+    max-width: 16rem;
+  }
+</style>

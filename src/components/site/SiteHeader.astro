@@ -12,7 +12,7 @@ const links = [
 ];
 ---
 
-<header class="site-header">
+<header class="site-header" data-theme="burgundy">
   <div class="container site-header__inner">
     <a class="brand" href="/" aria-label="Nastya Cranley, home">
       <LogoMark />
@@ -59,7 +59,8 @@ const links = [
     top: 0;
     z-index: 30;
     background: var(--bg);
-    border-bottom: var(--hairline);
+    color: var(--text);
+    border-bottom: 0;
   }
   .site-header__inner {
     display: flex;
@@ -95,8 +96,11 @@ const links = [
     text-decoration: none;
     border-bottom: 1px solid transparent;
   }
+  nav a:hover {
+    border-bottom-color: var(--paper);
+  }
   nav a:hover :global(.t) {
-    color: var(--label);
+    color: var(--paper);
   }
   nav a[aria-current="page"] {
     border-bottom-color: var(--decor);

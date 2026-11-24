@@ -113,9 +113,11 @@ describe("home page", () => {
     expect(home.querySelector("astro-island")).toBeNull();
   });
 
-  it("sends the hero button to /talk", () => {
-    const btn = [...home.querySelectorAll("a")].find((a) => /ask my ai representative/i.test(a.textContent ?? ""));
-    expect(btn?.getAttribute("href")).toBe("/talk");
+  it("keeps the hero to the title and the topic line", () => {
+    const hero = home.getElementById("hero");
+    expect(hero?.textContent).toContain("Knowledge & Systems Design");
+    expect(hero?.textContent).toContain("Information Architecture · Systems Thinking · Enablement · AI Orchestration");
+    expect(hero?.textContent).not.toMatch(/Explore My Work|Ask My AI Representative/);
   });
 
   it("keeps the Work section the nav points to, directly after the hero", () => {
@@ -125,14 +127,20 @@ describe("home page", () => {
 
   it("replaces the mockup homepage and links both published case studies", () => {
     const sections = [...home.querySelectorAll("main > section")].map((s) => s.id);
-    expect(sections).toEqual(["hero", "work", "expertise", "certifications", "testimonials", "contact"]);
+    expect(sections).toEqual(["hero", "work", "expertise", "testimonials", "contact"]);
     const text = home.body.textContent ?? "";
     expect(text).not.toMatch(/roughly 13 years|10 years|\bArchitect\b|Work item one|contact form/i);
-    expect(home.getElementById("hero")?.textContent).toContain("I make complex systems understandable.");
-    expect(home.getElementById("work")?.textContent).toMatch(/I worked as a Senior Systems Designer/);
+    expect(home.getElementById("hero")?.textContent).toContain("Knowledge & Systems Design");
+    expect(home.getElementById("work")?.textContent).toMatch(/Solving Report Chaos in Cancer Research/);
+    expect(home.getElementById("work")?.textContent).toMatch(/Knowledge System for LTC Pharmacy Platform/);
+    expect(home.getElementById("work")?.textContent).not.toMatch(/Selected work/);
     expect(home.getElementById("work")?.textContent).not.toMatch(/\bNastya\b/);
-    expect(home.getElementById("expertise")?.textContent).toMatch(/My working philosophy/);
-    expect(home.getElementById("expertise")?.textContent).not.toMatch(/\bNastya\b|\bShe\b/);
+    expect(home.getElementById("expertise")?.textContent).toMatch(/My Core Principles/);
+    expect(home.getElementById("expertise")?.textContent).toMatch(/Documentation and knowledge/);
+    expect(home.getElementById("expertise")?.textContent).toMatch(/without me in the room/);
+    expect(home.getElementById("expertise")?.textContent).not.toMatch(
+      /How I work|My working philosophy|Certifications|Certificates|\bNastya\b|\bShe\b/,
+    );
     expect(home.getElementById("contact")?.textContent).toMatch(/reach me/);
     expect(home.getElementById("testimonials")?.textContent).toMatch(/Nastya Cranley/);
     expect(
@@ -252,12 +260,11 @@ describe("/talk page", () => {
 
   it("is a local preview (noindex) and the chat payload is the approved bundle, not the fixture", () => {
     expect(talk.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("noindex");
-    expect(talk.body.textContent).toMatch(/Local preview/);
-    expect(talk.body.textContent).toMatch(/approved claims/);
+    expect(talk.body.textContent).not.toMatch(/Local preview/);
     expect(talk.body.textContent).not.toMatch(/does not save the question/);
-    expect(talk.body.textContent).toMatch(/b1-72c4df500550/);
     expect(talk.body.textContent).toMatch(/What did Nastya do at Seagen\?/);
     const props = talk.querySelector("astro-island")?.getAttribute("props") ?? "";
+    expect(props).toContain("b1-72c4df500550");
     expect(props).toContain("CLM-003");
     expect(props).toContain("CLM-011");
     expect(props).toContain("CLM-013");
