@@ -9,8 +9,10 @@ interface Props {
   description?: string;
   /** The conversation page ends at the dock, so it has no footer under it. */
   footer?: boolean;
+  /** Case studies use the dark menu. The rest of the site keeps the burgundy menu. */
+  header?: "burgundy" | "dark";
 }
-const { title, description = "Preview of the Career Digital Twin.", footer = true } = Astro.props;
+const { title, description = "Preview of the Career Digital Twin.", footer = true, header = "burgundy" } = Astro.props;
 
 // One font request for all three families (owner's design). Third-party host: see the report.
 const FONTS_URL =
@@ -32,7 +34,7 @@ const FONTS_URL =
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <SiteHeader />
+    <SiteHeader theme={header} />
     <main id="main">
       <slot />
     </main>

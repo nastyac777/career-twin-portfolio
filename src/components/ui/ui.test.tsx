@@ -1,7 +1,10 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import Button from "./Button";
+import Callout from "./Callout";
 import Card from "./Card";
+import ImagePreview from "./ImagePreview";
 import Eyebrow from "./Eyebrow";
 import HeroGraphic from "./HeroGraphic";
 import LogoMark from "./LogoMark";
@@ -40,6 +43,33 @@ describe("Text (type components)", () => {
   it("supports a muted tone", () => {
     render(<Text muted>Sample</Text>);
     expect(screen.getByText("Sample")).toHaveClass("t--muted");
+  });
+});
+
+describe("Callout", () => {
+  it("sets the statement beside the theme line", () => {
+    render(<Callout>The finding.</Callout>);
+    const quote = screen.getByText("The finding.").closest("blockquote");
+    expect(quote).toHaveClass("callout");
+  });
+});
+
+describe("ImagePreview", () => {
+  it("opens the image larger, with a close control and the description", async () => {
+    const user = userEvent.setup();
+    render(
+      <ImagePreview src="/images/seagen/audit.png" full="/images/seagen/audit-full.jpg" alt="Reports audit board." />,
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Reports audit board." })).toHaveAttribute("src", "/images/seagen/audit.png");
+
+    await user.click(screen.getByRole("button", { name: "Reports audit board." }));
+
+    const dialog = screen.getByRole("dialog", { name: "Reports audit board." });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.querySelector("img")).toHaveAttribute("src", "/images/seagen/audit-full.jpg");
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
 

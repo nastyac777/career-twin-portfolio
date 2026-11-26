@@ -31,11 +31,11 @@ export const editorialReview: ReviewedLine[] = [
   {
     id: "contact-lead",
     state: "proposed",
-    text: "Email is the way to reach me. This page does not collect or send a message.",
+    text: "Have a complex challenge worth untangling? I'd love to hear about it.",
   },
   { id: "heading-work", state: "proposed", text: "Selected Work" },
   { id: "heading-capabilities", state: "proposed", text: "My Core Principles" },
-  { id: "heading-contact", state: "proposed", text: "Email me" },
+  { id: "heading-contact", state: "proposed", text: "Let's connect." },
 ];
 
 export interface WorkCard {
@@ -172,5 +172,4 @@ export const testimonials = [
   },
 ] as const;
 
-export const contactLead =
-  "Email is the way to reach me. This page does not collect or send a message.";
+export const contactLead = "Have a complex challenge worth untangling? I'd love to hear about it.";

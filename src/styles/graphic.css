@@ -27,7 +27,9 @@
 }
 [data-theme="burgundy"] .node--outline,
 [data-theme="burgundy"] .logo-mark__ring,
-[data-theme="burgundy"] .logo-mark__link {
+[data-theme="burgundy"] .logo-mark__link,
+[data-theme="dark"] .logo-mark__ring,
+[data-theme="dark"] .logo-mark__link {
   stroke: var(--paper);
 }
 .logo-mark__ring {

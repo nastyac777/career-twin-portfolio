@@ -5,6 +5,10 @@ import LogoMark from "../ui/LogoMark";
 import Text from "../ui/Text";
 import { CONTACT_EMAIL, LINKEDIN_URL } from "../../site/site";
 
+interface Props {
+  theme?: "burgundy" | "dark";
+}
+const { theme = "burgundy" } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const links = [
   { href: "/#work", label: "Work", current: false },
@@ -12,7 +16,7 @@ const links = [
 ];
 ---
 
-<header class="site-header" data-theme="burgundy">
+<header class="site-header" data-theme={theme}>
   <div class="container site-header__inner">
     <a class="brand" href="/" aria-label="Nastya Cranley, home">
       <LogoMark />

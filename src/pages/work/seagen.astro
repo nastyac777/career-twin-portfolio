@@ -1,7 +1,9 @@
 ---
 import Base from "../../layouts/Base.astro";
+import CaseCard from "../../components/site/CaseCard.astro";
+import ImagePreview from "../../components/ui/ImagePreview";
 import Text from "../../components/ui/Text";
-import { groupCopy, seagenNodes, type SeagenNode } from "../../site/seagen";
+import { groupCopy, seagenNodes, type CopyLine, type SeagenNode } from "../../site/seagen";
 
 interface Section {
   id: string;
@@ -16,13 +18,117 @@ function sectionId(text: string): string {
     .replace(/^-|-$/g, "");
 }
 
+const logo = seagenNodes[0];
+const title = seagenNodes[1];
+const opening = seagenNodes[2];
+if (logo?.type !== "image" || title?.type !== "heading" || !title.page || opening?.type !== "copy") {
+  throw new Error("Seagen hero expects the logo, the page title, then the opening copy.");
+}
+const [subtitle, ...openingRest] = opening.lines;
+if (subtitle?.kind !== "prose") throw new Error("Seagen subtitle is the first line of the opening copy.");
+
+const bodyNodes: SeagenNode[] = [{ type: "copy", lines: openingRest }, ...seagenNodes.slice(3)];
 const sections: Section[] = [];
-for (const node of seagenNodes) {
+for (const node of bodyNodes) {
   const current = sections.at(-1);
-  if (node.type === "heading" && !node.page && current) {
+  if (node.type === "heading" && current) {
     sections.push({ id: sectionId(node.text), nodes: [node] });
   } else if (current) current.nodes.push(node);
   else sections.push({ id: "opening", nodes: [node] });
+}
+
+function openingCards(lines: CopyLine[]) {
+  const problem = lines.find((line) => line.kind === "lead" && line.lead === "PROBLEM:");
+  const roleLabel = lines.find((line) => line.kind === "label" && line.text === "MY ROLE:");
+  const role = lines.find((line) => line.kind === "role");
+  const outcomeLabel = lines.find((line) => line.kind === "label" && line.text === "OUTPUT & OUTCOME:");
+  const outcome = lines.find((line) => line.kind === "prose");
+  const points = lines.filter((line) => line.kind === "item");
+  if (
+    problem?.kind !== "lead" ||
+    roleLabel?.kind !== "label" ||
+    role?.kind !== "role" ||
+    outcomeLabel?.kind !== "label" ||
+    outcome?.kind !== "prose" ||
+    points.length === 0
+  ) {
+    return null;
+  }
+  return [
+    { id: "problem", title: problem.lead, body: problem.rest, points },
+    { id: "role", title: roleLabel.text, emphasis: role.title, body: role.rest, points: [] },
+    { id: "outcome", title: outcomeLabel.text, body: outcome.text, points: [] },
+  ];
+}
+
+const ABBREVIATIONS = new Set(["BI", "PBIX", "JSON"]);
+
+function displayHeading(text: string): string {
+  return text
+    .split(" ")
+    .map((word) => {
+      const match = word.match(/^([^A-Za-z]*)([A-Za-z0-9-]+)([^A-Za-z]*)$/);
+      if (!match) return word;
+      const [, lead, core, tail] = match;
+      const parts = core.split("-").map((part) => {
+        if (ABBREVIATIONS.has(part)) return part;
+        return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+      });
+      return lead + parts.join("-") + tail;
+    })
+    .join(" ");
+}
+
+const cardHeadings = new Set([
+  "A SCALABLE & SELF-SUSTAINING FRAMEWORK",
+  "COMPONENT LIBRARY POWR BI (.PBIX) FILE",
+  "STANDARDIZED POWER BI TEMPALTES (.PBIX)",
+  "SYSTEM DOCUMENTATION & KNOWLEDGE HUB",
+  "PRODUCTION-READY REFERENCE MODELS",
+  "PROGRAMMATIC GOVERNANCE (JSON)",
+  "SUCCESS METRICS",
+]);
+
+const thumbHeadings = new Set([
+  "COMPONENT LIBRARY POWR BI (.PBIX) FILE",
+  "STANDARDIZED POWER BI TEMPALTES (.PBIX)",
+  "SYSTEM DOCUMENTATION & KNOWLEDGE HUB",
+  "PRODUCTION-READY REFERENCE MODELS",
+]);
+
+function headingText(section: Section): string | undefined {
+  const heading = section.nodes.find((node) => node.type === "heading");
+  return heading?.type === "heading" ? heading.text : undefined;
+}
+
+const understandingOutcome =
+  "Identified a critical misalignment between report creators’ and end-users’ needs, refined user personas, and aligned stakeholders on a creator-focused design strategy.";
+
+const subsections = [
+  {
+    label: "UNDERSTANDING THE USERS",
+    id: "understanding-users",
+    title: "Understanding the users",
+    outcome: understandingOutcome,
+  },
+  {
+    label: "AUDITING & STANDARDIZING REPORTS",
+    id: "auditing-reports",
+    title: "Auditing & standardizing reports",
+  },
+];
+
+function subsectionCard(lines: CopyLine[]) {
+  const label = lines.find((line) => line.kind === "label");
+  const spec = label?.kind === "label" ? subsections.find((item) => item.label === label.text) : undefined;
+  const prose = lines.find((line) => line.kind === "prose");
+  const points = lines.flatMap((line) => (line.kind === "item" ? [{ lead: line.lead, rest: line.rest }] : []));
+  if (!spec || prose?.kind !== "prose" || points.length === 0) return null;
+  return { id: spec.id, title: spec.title, body: prose.text, points, outcome: spec.outcome };
+}
+
+function isStrategicPivot(lines: CopyLine[]) {
+  return lines.some((line) => line.kind === "label" && line.text.startsWith("THE STRATEGIC PIVOT"));
 }
 
 function emphasis(rest: string, word: string | undefined) {
@@ -35,13 +141,33 @@ function emphasis(rest: string, word: string | undefined) {
 <Base
   title="Enterprise Reporting Architecture · Nastya Cranley"
   description="Seagen (now part of Pfizer) relies on Power BI data to drive critical cancer research, clinical trials, and enterprise operations."
+  header="dark"
 >
   <article class="case">
+    <section class="section case-hero" id="hero" aria-labelledby="hero-title">
+      <div class="container case-hero__inner">
+        <img class="case-hero__logo" src={logo.src} alt={logo.alt} />
+        <Text variant="display" as="h1" id="hero-title">
+          {title.text}
+        </Text>
+        <Text variant="body" muted>
+          {subtitle.text}{" "}
+        </Text>
+      </div>
+    </section>
     {
       sections.map((section, index) => (
-        <section class:list={["section", index % 2 === 1 && "section--alt"]} id={section.id} aria-labelledby={`${section.id}-title`}>
+        <section
+          class:list={["section", index % 2 === 1 && "section--alt"]}
+          id={section.id}
+          aria-labelledby={section.nodes.some((node) => node.type === "heading") ? `${section.id}-title` : undefined}
+        >
           <div class="container stack">
-            {section.nodes.map((node) => {
+            {section.nodes.map((node, nodeIndex) => {
+              const previous = section.nodes[nodeIndex - 1];
+              if (node.type === "image" && previous?.type === "copy" && subsectionCard(previous.lines)) {
+                return null;
+              }
               if (node.type === "heading") {
                 return node.page ? (
                   <Text variant="display" as="h1" id={`${section.id}-title`}>
@@ -49,17 +175,72 @@ function emphasis(rest: string, word: string | undefined) {
                   </Text>
                 ) : (
                   <Text variant="h2" id={`${section.id}-title`}>
-                    {node.text}
+                    {displayHeading(node.text)}{" "}
                   </Text>
                 );
               }
               if (node.type === "image") {
+                if (thumbHeadings.has(headingText(section) ?? "")) {
+                  const earlier = section.nodes[nodeIndex - 1];
+                  if (earlier?.type === "image") return null;
+                  const thumbs = [];
+                  for (let index = nodeIndex; index < section.nodes.length; index += 1) {
+                    const candidate = section.nodes[index];
+                    if (candidate?.type !== "image") break;
+                    thumbs.push(candidate);
+                  }
+                  return (
+                    <div class:list={["figure-grid", thumbs.length === 3 && "figure-grid--3"]}>
+                      {thumbs.map((thumb) => (
+                        <ImagePreview src={thumb.src} alt={thumb.alt} client:load />
+                      ))}
+                    </div>
+                  );
+                }
                 return (
                   <img
                     class={node.fit === "full" ? "figure figure--full" : "figure"}
                     src={node.src}
                     alt={node.alt}
                   />
+                );
+              }
+              if (previous?.type === "heading" && cardHeadings.has(previous.text)) {
+                const paragraphs = node.lines.flatMap((line) => (line.kind === "prose" ? [line.text] : []));
+                const points = node.lines.flatMap((line) =>
+                  line.kind === "item" ? [{ lead: line.lead, rest: line.rest }] : [],
+                );
+                if (paragraphs.length > 0 || points.length > 0) {
+                  return (
+                    <CaseCard
+                      body={paragraphs.length === 1 ? paragraphs[0] : paragraphs}
+                      points={points}
+                    />
+                  );
+                }
+              }
+              if (isStrategicPivot(node.lines)) return null;
+              const subsection = subsectionCard(node.lines);
+              if (subsection) {
+                const next = section.nodes[nodeIndex + 1];
+                const fullSize: Record<string, string> = {
+                  "/images/seagen/user-research.png": "/images/seagen/user-research-full.jpg",
+                  "/images/seagen/audit.png": "/images/seagen/audit-full.jpg",
+                };
+                const image =
+                  next?.type === "image"
+                    ? { src: next.src, alt: next.alt, full: fullSize[next.src] }
+                    : undefined;
+                return <CaseCard {...subsection} image={image} />;
+              }
+              const cards = openingCards(node.lines);
+              if (cards) {
+                return (
+                  <div class="case-grid">
+                    {cards.map((card) => (
+                      <CaseCard {...card} />
+                    ))}
+                  </div>
                 );
               }
               return groupCopy(node.lines).map((group) =>
@@ -116,6 +297,32 @@ function emphasis(rest: string, word: string | undefined) {
 </Base>
 
 <style>
+  .case-hero.section {
+    padding-block: var(--space-8);
+    background: url("/images/seagen/hero-bg.png") center / cover no-repeat;
+  }
+  .case-hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+    text-align: center;
+  }
+  .case-hero__logo {
+    height: 3rem;
+    width: auto;
+  }
+  .case-hero__inner :global(.t--display) {
+    max-width: 14em;
+  }
+  .case-hero__inner :global(.t--body) {
+    max-width: 40rem;
+  }
+  .case-grid {
+    display: grid;
+    gap: var(--space-5);
+    align-items: stretch;
+  }
   .figure {
     display: block;
     width: auto;
@@ -125,11 +332,30 @@ function emphasis(rest: string, word: string | undefined) {
   .figure--full {
     width: 100%;
   }
+  .figure-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .figure-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .figure-grid :global(astro-island) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
   ul {
     margin: 0;
     padding-left: 1.25rem;
   }
   li + li {
     margin-top: var(--space-3);
+  }
+  @media (max-width: 56rem) {
+    .case-hero {
+      padding-block: var(--space-7);
+    }
   }
 </style>

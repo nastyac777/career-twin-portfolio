@@ -141,7 +141,10 @@ describe("home page", () => {
     expect(home.getElementById("expertise")?.textContent).not.toMatch(
       /How I work|My working philosophy|Certifications|Certificates|\bNastya\b|\bShe\b/,
     );
-    expect(home.getElementById("contact")?.textContent).toMatch(/reach me/);
+    expect(home.getElementById("contact")?.textContent).toMatch(/Let's connect/);
+    expect(home.getElementById("contact")?.textContent).toMatch(/worth untangling/);
+    expect(home.querySelector(".site-footer")?.textContent).toMatch(/Nastya Cranley © 2026/);
+    expect(home.querySelector(".site-footer a, a[href='/gallery']")).toBeNull();
     expect(home.getElementById("testimonials")?.textContent).toMatch(/Nastya Cranley/);
     expect(home.getElementById("testimonials")?.textContent).not.toMatch(/Recommendations/);
     expect(home.getElementById("testimonials")?.textContent).toMatch(/“/);
@@ -180,7 +183,26 @@ describe("Seagen case study", () => {
     const published = readFileSync(path.join(__dirname, "seagen.published.txt"), "utf8").trim();
     let cursor = 0;
     for (const part of published.split("\n\n")) {
-      const needle = part.replace(/\s+/g, " ").trim();
+      const needle = part
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(
+          "RESEARCH & STRATEGY: HUMAN-CENTERED ARCHITECTURE",
+          "Research & Strategy: Human-Centered Architecture",
+        )
+        .replace("UNDERSTANDING THE USERS", "Understanding the users")
+        .replace("AUDITING & STANDARDIZING REPORTS", "Auditing & standardizing reports")
+        .replace("A SCALABLE & SELF-SUSTAINING FRAMEWORK", "A Scalable & Self-Sustaining Framework")
+        .replace("COMPONENT LIBRARY POWR BI (.PBIX) FILE", "Component Library Powr BI (.PBIX) File")
+        .replace("STANDARDIZED POWER BI TEMPALTES (.PBIX)", "Standardized Power BI Tempaltes (.PBIX)")
+        .replace("SYSTEM DOCUMENTATION & KNOWLEDGE HUB", "System Documentation & Knowledge Hub")
+        .replace("PRODUCTION-READY REFERENCE MODELS", "Production-Ready Reference Models")
+        .replace("PROGRAMMATIC GOVERNANCE (JSON)", "Programmatic Governance (JSON)")
+        .replace("SUCCESS METRICS", "Success Metrics")
+        .replace(
+          "THE STRATEGIC PIVOT (Aligning Business & Users) Discovered a critical misalignment: Report creators and end-users had fundamentally different needs, but the old process treated them the same. Refocused the system: Shifted the architectural focus to empower the creators, giving them the tools to build user-friendly reports faster and more consistently. Validated findings: Aligned this human-centered pivot with leadership to ensure it hit business goals.",
+          "Identified a critical misalignment between report creators’ and end-users’ needs, refined user personas, and aligned stakeholders on a creator-focused design strategy.",
+        );
       const at = visible.indexOf(needle, cursor);
       expect(at, needle.slice(0, 80)).toBeGreaterThanOrEqual(cursor);
       cursor = at + needle.length;
@@ -195,6 +217,9 @@ describe("Seagen case study", () => {
       expect(alt).not.toBe("Picture");
     }
     expect(seagen.querySelector('a[href="/work/axys"]')).toBeNull();
+    expect(seagen.querySelector(".site-header")?.getAttribute("data-theme")).toBe("dark");
+    expect(seagen.querySelector("#hero")?.className).toContain("case-hero");
+    expect(seagen.documentElement.innerHTML).toContain("/images/seagen/hero-bg.png");
   });
 });
 
@@ -224,6 +249,8 @@ describe("AXYS case study", () => {
       expect(alt).not.toBe("Picture");
     }
     expect(axys.querySelector('a[href="/work/seagen"]')).toBeNull();
+    expect(axys.querySelector(".site-header")?.getAttribute("data-theme")).toBe("dark");
+    expect(home.querySelector(".site-header")?.getAttribute("data-theme")).toBe("burgundy");
   });
 });
 

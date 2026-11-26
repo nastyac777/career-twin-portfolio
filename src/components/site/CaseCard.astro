@@ -1,0 +1,125 @@
+---
+import Callout from "../ui/Callout";
+import Card from "../ui/Card";
+import Eyebrow from "../ui/Eyebrow";
+import ImagePreview from "../ui/ImagePreview";
+import Text from "../ui/Text";
+
+interface Point {
+  lead: string;
+  rest: string;
+}
+
+interface Props {
+  id?: string;
+  title?: string;
+  body?: string | string[];
+  /** A bold lead-in that stays attached to the body, such as "Systems Architect". */
+  emphasis?: string;
+  points?: Point[];
+  image?: { src: string; alt: string; full?: string };
+  outcome?: string;
+}
+
+const { id, title, body = "", emphasis, points = [], image, outcome } = Astro.props;
+const paragraphs = Array.isArray(body) ? body : body ? [body] : [];
+---
+
+<article class="case-card" aria-labelledby={title && id ? `${id}-title` : undefined}>
+  <Card>
+    {
+      title && (
+        <div class="case-card__title">
+          <Eyebrow>
+            <span id={`${id}-title`}>{title}</span>
+          </Eyebrow>{" "}
+        </div>
+      )
+    }
+    <div class:list={["case-card__layout", image && "case-card__layout--split"]}>
+      <div class="case-card__body">
+        {
+          paragraphs.map((paragraph, index) => (
+            <Text>
+              {index === 0 && emphasis ? <strong>{emphasis}</strong> : null}
+              {paragraph}{" "}
+            </Text>
+          ))
+        }
+        {
+          points.length > 0 && (
+            <ul>
+              {points.map((point) => (
+                <li>
+                  <strong>{point.lead}</strong> {point.rest}{" "}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        {outcome && <Callout>{outcome}</Callout>}
+      </div>
+      {
+        image && (
+          <div class="case-card__figure">
+            <ImagePreview src={image.src} full={image.full} alt={image.alt} client:load />
+          </div>
+        )
+      }
+    </div>
+  </Card>
+</article>
+
+<style>
+  .case-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .case-card :global(.card) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 100%;
+    padding: var(--space-6);
+  }
+  .case-card__layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  .case-card__layout--split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+  .case-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+  .case-card__figure {
+    width: min(100%, 18rem);
+    justify-self: end;
+  }
+  .case-card__figure :global(astro-island) {
+    display: block;
+    width: 100%;
+  }
+  @media (min-width: 48rem) {
+    .case-card__layout--split {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      column-gap: var(--space-6);
+    }
+  }
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+  li + li {
+    margin-top: var(--space-3);
+  }
+</style>

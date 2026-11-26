@@ -1,4 +1,5 @@
 import type { Claim } from "../../twin/types";
+import Callout from "../ui/Callout";
 import Panel from "../ui/Panel";
 import Tag from "../ui/Tag";
 import Text from "../ui/Text";
@@ -26,9 +27,7 @@ export default function EvidenceDrawer({
 }) {
   return (
     <Panel title={`Evidence · ${claim.id}`} onClose={onClose} inline={inline}>
-      <blockquote className="panel__quote">
-        <Text variant="body">{claim.text}</Text>
-      </blockquote>
+      <Callout>{claim.text}</Callout>
       <div className="panel__row">
         <StatusBadge status={claim.evidence_status} />
         <ConfidenceBadge confidence={claim.confidence} />

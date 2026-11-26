@@ -9,6 +9,7 @@ import MessageBubble from "../chat/MessageBubble";
 import { ConfidenceBadge, StatusBadge } from "../chat/StatusBadge";
 import SuggestedQuestions from "../chat/SuggestedQuestions";
 import Button from "../ui/Button";
+import Callout from "../ui/Callout";
 import Card from "../ui/Card";
 import Eyebrow from "../ui/Eyebrow";
 import HeroGraphic from "../ui/HeroGraphic";
@@ -191,7 +192,7 @@ export default function Gallery({ bundle }: { bundle: Bundle }) {
         </div>
       </Spec>
 
-      <Spec id="primitives" step="Step 3" title="Primitives" note="Button, Tag, Eyebrow, Card, and the text field. One look each.">
+      <Spec id="primitives" step="Step 3" title="Primitives" note="Button, Tag, Eyebrow, Card, Callout, and the text field. One look each.">
         <Text variant="h3">Button</Text>
         <div className="cluster">
           <Button>Primary</Button>
@@ -231,6 +232,8 @@ export default function Gallery({ bundle }: { bundle: Bundle }) {
             <Text variant="body">Accent card (used for errors).</Text>
           </Card>
         </div>
+        <Text variant="h3">Callout</Text>
+        <Callout>A statement set against the theme line.</Callout>
         <Text variant="h3">Text field</Text>
         <ChatComposer onSubmit={(t) => setLast(`sent: ${t}`)} />
         <ChatComposer onSubmit={none} disabled />

@@ -43,7 +43,7 @@ describe("C2.1 homepage content", () => {
     ].join(" ");
     for (const pattern of FORBIDDEN) expect(proposed).not.toMatch(pattern);
     expect(proposed).not.toMatch(/\bNastya\b|\bShe\b|\bHer\b/);
-    expect(contactLead).toMatch(/reach me/);
+    expect(contactLead).toBe("Have a complex challenge worth untangling? I'd love to hear about it.");
     expect(editorialReview.map((line) => line.id)).toEqual([
       "hero-display",
       "hero-topics",

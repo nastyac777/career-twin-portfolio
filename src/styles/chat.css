@@ -214,13 +214,8 @@
   padding: var(--space-5);
   overflow-y: auto;
 }
-.panel__quote {
-  margin: 0 0 var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--decor);
-  background: var(--inset);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  overflow-wrap: anywhere;
+.panel__body > .callout {
+  margin-bottom: var(--space-4);
 }
 .panel__row {
   display: flex;
