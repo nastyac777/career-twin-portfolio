@@ -5,6 +5,7 @@ import Button from "./Button";
 import Callout from "./Callout";
 import Card from "./Card";
 import ImagePreview from "./ImagePreview";
+import ImageThumb from "./ImageThumb";
 import Eyebrow from "./Eyebrow";
 import HeroGraphic from "./HeroGraphic";
 import LogoMark from "./LogoMark";
@@ -73,6 +74,16 @@ describe("ImagePreview", () => {
   });
 });
 
+describe("ImageThumb", () => {
+  it("is a still image with the shared frame, not a button", () => {
+    const { container } = render(<ImageThumb src="/images/axys/card-sort.png" alt="Cards being grouped." />);
+    const frame = container.querySelector(".image-thumb");
+    expect(frame).not.toBeNull();
+    expect(frame?.querySelector("img")).toHaveAttribute("src", "/images/axys/card-sort.png");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
 describe("Button", () => {
   it("is a real button by default and never submits by accident", () => {
     render(<Button>Go</Button>);
@@ -126,6 +137,11 @@ describe("Eyebrow", () => {
   it("has an accent tone for section labels", () => {
     render(<Eyebrow tone="accent">Section</Eyebrow>);
     expect(screen.getByText("Section").closest(".eyebrow")).toHaveClass("eyebrow--accent");
+  });
+
+  it("can keep the written case", () => {
+    render(<Eyebrow uppercase={false}>Mental Mapping</Eyebrow>);
+    expect(screen.getByText("Mental Mapping").closest(".eyebrow")).toHaveClass("eyebrow--as-written");
   });
 });
 

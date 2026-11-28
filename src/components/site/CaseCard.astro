@@ -1,8 +1,10 @@
 ---
 import Callout from "../ui/Callout";
 import Card from "../ui/Card";
+import CheckIcon from "../ui/CheckIcon";
 import Eyebrow from "../ui/Eyebrow";
 import ImagePreview from "../ui/ImagePreview";
+import ImageThumb from "../ui/ImageThumb";
 import Text from "../ui/Text";
 
 interface Point {
@@ -10,33 +12,66 @@ interface Point {
   rest: string;
 }
 
+interface Item {
+  text: string;
+  children?: string[];
+}
+
 interface Props {
   id?: string;
   title?: string;
+  /** Labels are uppercase. Set false when the written case should stay. */
+  uppercase?: boolean;
+  /** A title under the eyebrow that keeps its own case, such as "Information Architecture". */
+  heading?: string;
   body?: string | string[];
   /** A bold lead-in that stays attached to the body, such as "Systems Architect". */
   emphasis?: string;
   points?: Point[];
-  image?: { src: string; alt: string; full?: string };
+  items?: Item[];
+  /** Lines marked with a check instead of a bullet. */
+  checks?: string[];
+  image?: { src: string; alt: string; full?: string; clickable?: boolean; place?: "side" | "below"; wide?: boolean };
   outcome?: string;
 }
 
-const { id, title, body = "", emphasis, points = [], image, outcome } = Astro.props;
+const {
+  id,
+  title,
+  uppercase = true,
+  heading,
+  body = "",
+  emphasis,
+  points = [],
+  items = [],
+  checks = [],
+  image,
+  outcome,
+} = Astro.props;
+const imageBeside = Boolean(image && image.place !== "below");
 const paragraphs = Array.isArray(body) ? body : body ? [body] : [];
+const labelId = id ? `${id}-title` : undefined;
 ---
 
-<article class="case-card" aria-labelledby={title && id ? `${id}-title` : undefined}>
+<article class="case-card" aria-labelledby={labelId}>
   <Card>
     {
       title && (
         <div class="case-card__title">
-          <Eyebrow>
-            <span id={`${id}-title`}>{title}</span>
+          <Eyebrow uppercase={uppercase}>
+            <span id={heading ? undefined : labelId}>{title}</span>
           </Eyebrow>{" "}
         </div>
       )
     }
-    <div class:list={["case-card__layout", image && "case-card__layout--split"]}>
+    {
+      heading && (
+        <Text variant="h3" as="h3" id={labelId}>
+          {heading}{" "}
+        </Text>
+      )
+    }
+    <div class:list={["case-card__layout", imageBeside && "case-card__layout--split"]}>
       <div class="case-card__body">
         {
           paragraphs.map((paragraph, index) => (
@@ -57,16 +92,55 @@ const paragraphs = Array.isArray(body) ? body : body ? [body] : [];
             </ul>
           )
         }
+        {
+          items.length > 0 && (
+            <ul>
+              {items.map((item) => (
+                <li>
+                  {item.text}{" "}
+                  {item.children && item.children.length > 0 && (
+                    <ul>
+                      {item.children.map((child) => (
+                        <li>
+                          {child}{" "}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        {
+          checks.length > 0 && (
+            <ul class="case-card__checks">
+              {checks.map((item) => (
+                <li>
+                  <CheckIcon />
+                  <Text as="span">{item}{" "}</Text>
+                </li>
+              ))}
+            </ul>
+          )
+        }
         {outcome && <Callout>{outcome}</Callout>}
       </div>
       {
         image && (
-          <div class="case-card__figure">
-            <ImagePreview src={image.src} full={image.full} alt={image.alt} client:load />
+          <div class:list={["case-card__figure", image.wide && "case-card__figure--wide"]}>
+            {
+              image.clickable === false ? (
+                <ImageThumb src={image.src} alt={image.alt} />
+              ) : (
+                <ImagePreview src={image.src} full={image.full} alt={image.alt} client:load />
+              )
+            }
           </div>
         )
       }
     </div>
+    <slot />
   </Card>
 </article>
 
@@ -86,6 +160,7 @@ const paragraphs = Array.isArray(body) ? body : body ? [body] : [];
   }
   .case-card__layout {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: var(--space-5);
   }
@@ -105,9 +180,15 @@ const paragraphs = Array.isArray(body) ? body : body ? [body] : [];
     width: min(100%, 18rem);
     justify-self: end;
   }
+  .case-card__figure--wide {
+    width: 100%;
+  }
   .case-card__figure :global(astro-island) {
     display: block;
     width: 100%;
+  }
+  .case-card__layout:not(.case-card__layout--split) .case-card__figure {
+    margin-top: auto;
   }
   @media (min-width: 48rem) {
     .case-card__layout--split {
@@ -119,7 +200,24 @@ const paragraphs = Array.isArray(body) ? body : body ? [body] : [];
     margin: 0;
     padding-left: 1.25rem;
   }
+  ul ul {
+    margin-top: var(--space-3);
+  }
   li + li {
     margin-top: var(--space-3);
+  }
+  .case-card__checks {
+    list-style: none;
+    padding-left: 0;
+  }
+  .case-card__checks li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .case-card__checks :global(.check-icon) {
+    flex: none;
+    margin-top: 0.15em;
+    color: var(--label);
   }
 </style>

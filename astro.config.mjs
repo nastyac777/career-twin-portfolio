@@ -6,6 +6,7 @@ import react from "@astrojs/react";
 // Cloudflare is the intended hosting target (roadmap D26, provisional). No adapter is
 // installed yet: nothing is deployed, and the adapter is chosen with the deployment ADR.
 export default defineConfig({
+  site: "https://www.nastyacranley.com",
   integrations: [react()],
   devToolbar: { enabled: false },
   vite: {

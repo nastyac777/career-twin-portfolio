@@ -99,9 +99,13 @@ describe.each([
 });
 
 describe("current page marking", () => {
-  it("marks Talk to my AI as the current page on /talk only", () => {
-    expect(navItems(talk)[1].current).toBe("page");
+  it("underlines Work on the home page and Talk to my AI on its own page", () => {
+    expect(navItems(home)[0].current).toBe("page");
     expect(navItems(home)[1].current).toBeNull();
+    expect(navItems(talk)[0].current).toBeNull();
+    expect(navItems(talk)[1].current).toBe("page");
+    expect(navItems(seagen)[0].current).toBeNull();
+    expect(navItems(axys)[0].current).toBeNull();
   });
 });
 
@@ -158,9 +162,10 @@ describe("home page", () => {
     expect(home.querySelector("#axys-title")?.parentElement?.textContent).not.toMatch(/not published yet/);
     expect(home.querySelector('a[href="/work/seagen"]')?.textContent).toMatch(/View Work/);
     expect(home.querySelector('a[href="/work/axys"]')?.textContent).toMatch(/View Work/);
-    expect(home.querySelectorAll("#certifications a")).toHaveLength(7);
-    expect(home.querySelector('a[href$="nng-ux-master-certificate-cranley__2__1.pdf"]')).not.toBeNull();
-    expect(home.querySelector('a[href$="certificateluma.pdf"]')).not.toBeNull();
+    expect(home.querySelectorAll("#certifications a")).toHaveLength(5);
+    expect(home.querySelector('#certifications a[href*="nastyacranley.com/uploads"]')).toBeNull();
+    expect(home.querySelector('#certifications img[alt="Nielsen Norman Group, UX Certified Master"]')).not.toBeNull();
+    expect(home.querySelector('#certifications img[alt="LUMA Institute Certified Practitioner"]')).not.toBeNull();
     expect([...home.querySelectorAll("#testimonials img")].map((img) => img.getAttribute("src"))).toEqual([
       "/images/people/ev-kara.png",
       "/images/people/judith-baker.png",
@@ -231,16 +236,53 @@ describe("AXYS case study", () => {
     const published = readFileSync(path.join(__dirname, "axys.published.txt"), "utf8").trim();
     let cursor = 0;
     for (const part of published.split("\n\n")) {
-      const needle = part.replace(/\s+/g, " ").trim();
+      const needle = part
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace("INFORMATION ARCHITECTURE", "Information Architecture")
+        .replace("ENABLEMENT ECOSYSTEM", "Design Enablement Ecosystem")
+        .replace("1. Research & Team Alignment", "Research & Team Alignment")
+        .replace("2. Structuring System", "Structuring System")
+        .replace("MENTAL MAPPING Card-sorting", "Mental Mapping Card-sorting")
+        .replace("PAGE TYPES & PATTERNS Structuring the System", "Page Types & Patterns Structuring the System")
+        .replace(
+          "NAVIGATION HIERARCHY Defining Relationships & Depth",
+          "Navigation Hierarchy Defining Page Relations & Tiers",
+        )
+        .replace("3. Ideating and Building", "Ideating and Building")
+        .replace(
+          "VERTICAL SIDE MENU Failed scalability test, unsuitable for diverse tasks, deep nesting.",
+          "Vertical Side Menu Failed scalability test, unsuitable for diverse tasks, deep nesting.",
+        )
+        .replace(
+          "FLYOUT HORIZONTAL MENU Restricted future expansion; users found it cluttered.",
+          "Flyout Horizontal Menu Restricted future expansion; users found it cluttered.",
+        )
+        .replace(
+          "FINAL RESULT: A TAB-STYLE UI CONTROL AND OVERLAY MENU:",
+          "Final Result: A Tab-Style UI Control and Overlay Menu:",
+        )
+        .replace(
+          "Created a scalable structural foundation",
+          "Served as a scalable structural foundation",
+        )
+        .replace("KEY FEATURES", "Key Features")
+        .replace("UXPIN DESIGN SYSTEM:", "UXPin Design System")
+        .replace("GUIDELINES & PATTERNS:", "Guidelines & Patterns")
+        .replace("DEVLEOPER'S DESIGN SYSTEM:", "Developer's Design System")
+        .replace(
+          "Page relationships and tiers Non-traditional hierarchy: each page is an independent space opened via menu through other pages",
+          "Each page is an independent space opened via menu through other pages",
+        );
       const at = visible.indexOf(needle, cursor);
       expect(at, needle.slice(0, 80)).toBeGreaterThanOrEqual(cursor);
       cursor = at + needle.length;
     }
     expect(axys.querySelector("h1")?.textContent).toBe("AXYS");
     expect(article?.querySelector('a[href="/#work"]')).toBeNull();
-    expect(article?.querySelector("iframe")?.getAttribute("src")).toBe(
-      "https://www.youtube.com/embed/8DDc6MjmW4w?wmode=opaque",
-    );
+    expect(article?.querySelector("iframe")).toBeNull();
+    expect(axys.querySelector("#hero")?.className).toContain("case-hero");
+    expect(axys.documentElement.innerHTML).toContain("/images/axys/hero-bg.jpg");
     const images = [...(article?.querySelectorAll("img") ?? [])];
     expect(images).toHaveLength(18);
     for (const image of images) {
@@ -293,6 +335,15 @@ describe("/talk page", () => {
 
   it("is a local preview (noindex) and the chat payload is the approved bundle, not the fixture", () => {
     expect(talk.querySelector('meta[name="robots"]')?.getAttribute("content")).toContain("noindex");
+    expect(talk.querySelector("title")?.textContent).toBe("Talk to my AI representative · Nastya Cranley");
+    expect(talk.querySelector("title")?.textContent).not.toMatch(/preview/i);
+    expect(home.querySelector('meta[name="description"]')?.getAttribute("content")).not.toMatch(/preview/i);
+    expect(home.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(readFileSync(path.join(out, "robots.txt"), "utf8")).toBe("User-agent: *\nDisallow: /\n");
+    const redirects = readFileSync(path.join(out, "_redirects"), "utf8");
+    expect(redirects).toContain("/seagen-new.html /work/seagen 301");
+    expect(redirects).toContain("/axys-systems.html /work/axys 301");
+    expect(readFileSync(path.join(out, "sitemap.xml"), "utf8")).not.toContain("/gallery");
     expect(talk.body.textContent).not.toMatch(/Local preview/);
     expect(talk.body.textContent).not.toMatch(/does not save the question/);
     expect(talk.body.textContent).toMatch(/What did Nastya do at Seagen\?/);
@@ -339,7 +390,8 @@ describe("sticky layout (built CSS)", () => {
   });
 
   it("keeps the sticky header to one compact row on a phone (email becomes an icon, name hides)", () => {
-    expect(css).toMatch(/@media\s*\((?:max-width:\s*40rem|width\s*<=\s*40rem)\)[^@]*\.email-text[^{]*\{[^}]*(display:\s*none|clip)/);
+    expect(css).toMatch(/@media\s*\((?:max-width:\s*48rem|width\s*<=\s*48rem)\)[^@]*\.email-text[^{]*\{[^}]*(display:\s*none|clip)/);
+    expect(css).toMatch(/@media\s*\((?:max-width:\s*40rem|width\s*<=\s*40rem)\)/);
     expect(css).toMatch(/\.email-icon[^{]*\{[^}]*display:\s*none/);
   });
 

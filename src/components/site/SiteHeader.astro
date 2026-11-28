@@ -11,7 +11,7 @@ interface Props {
 const { theme = "burgundy" } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const links = [
-  { href: "/#work", label: "Work", current: false },
+  { href: "/#work", label: "Work", current: path === "/" },
   { href: "/talk", label: "Talk to my AI", current: path === "/talk" },
 ];
 ---
@@ -23,7 +23,7 @@ const links = [
       <Text variant="label" as="span">Nastya Cranley</Text>
     </a>
     <nav aria-label="Primary">
-      <ul>
+      <ul class="site-header__pages">
         {
           links.map((l) => (
             <li>
@@ -35,6 +35,8 @@ const links = [
             </li>
           ))
         }
+      </ul>
+      <ul class="site-header__tools">
         <li>
           <a class="email-link" href={`mailto:${CONTACT_EMAIL}`}>
             <Text variant="label" as="span" className="email-text">{CONTACT_EMAIL}</Text>
@@ -69,10 +71,8 @@ const links = [
   .site-header__inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
     min-height: var(--header-height);
-    flex-wrap: wrap;
+    position: relative;
   }
   .brand {
     display: inline-flex;
@@ -80,9 +80,19 @@ const links = [
     gap: var(--space-3);
     color: var(--text);
     text-decoration: none;
+    position: relative;
+    z-index: 1;
   }
   .brand :global(.t) {
     letter-spacing: 0.12em;
+  }
+  nav {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
   }
   ul {
     display: flex;
@@ -90,7 +100,14 @@ const links = [
     list-style: none;
     margin: 0;
     padding: 0;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+  }
+  .site-header__tools {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    align-items: center;
   }
   nav a {
     display: inline-flex;
@@ -99,6 +116,7 @@ const links = [
     color: var(--text);
     text-decoration: none;
     border-bottom: 1px solid transparent;
+    pointer-events: auto;
   }
   nav a:hover {
     border-bottom-color: var(--paper);
@@ -113,15 +131,8 @@ const links = [
     display: none;
     fill: currentColor;
   }
-  /* Phone: one compact row. The name hides (the logo links home) and the email becomes an icon. */
-  @media (max-width: 40rem) {
-    .brand :global(.t) {
-      display: none;
-    }
-    ul {
-      gap: var(--space-3);
-      flex-wrap: nowrap;
-    }
+  /* The centered links need the right side narrow before the email address fits beside them. */
+  @media (max-width: 48rem) {
     nav a :global(.email-text) {
       position: absolute;
       width: 1px;
@@ -136,6 +147,16 @@ const links = [
     .email-link {
       justify-content: center;
       min-width: 2.75rem;
+    }
+  }
+  /* Phone: one compact row. The name hides (the logo links home). */
+  @media (max-width: 40rem) {
+    .brand :global(.t) {
+      display: none;
+    }
+    ul {
+      gap: var(--space-3);
+      flex-wrap: nowrap;
     }
   }
   .icon-link {

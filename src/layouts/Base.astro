@@ -3,6 +3,7 @@ import "../styles/global.css";
 import "../styles/chat.css";
 import SiteHeader from "../components/site/SiteHeader.astro";
 import Footer from "../components/site/Footer.astro";
+import { canonicalUrl, isPublicRelease } from "../site/release";
 
 interface Props {
   title: string;
@@ -11,8 +12,18 @@ interface Props {
   footer?: boolean;
   /** Case studies use the dark menu. The rest of the site keeps the burgundy menu. */
   header?: "burgundy" | "dark";
+  /** Set false for pages that stay out of search even on the public build, such as the gallery. */
+  index?: boolean;
 }
-const { title, description = "Preview of the Career Digital Twin.", footer = true, header = "burgundy" } = Astro.props;
+const {
+  title,
+  description = "Nastya Cranley — knowledge and systems design, selected work, and the Digital Twin Beta.",
+  footer = true,
+  header = "burgundy",
+  index = true,
+} = Astro.props;
+const indexable = index && isPublicRelease();
+const canonical = canonicalUrl(Astro.url.pathname);
 
 // One font request for all three families (owner's design). Third-party host: see the report.
 const FONTS_URL =
@@ -25,8 +36,13 @@ const FONTS_URL =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <!-- Local preview only: never indexed. Removed when the real site is released. -->
-    <meta name="robots" content="noindex, nofollow" />
+    {
+      indexable ? (
+        <link rel="canonical" href={canonical} />
+      ) : (
+        <meta name="robots" content="noindex, nofollow" />
+      )
+    }
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={FONTS_URL} />

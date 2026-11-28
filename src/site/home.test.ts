@@ -86,7 +86,7 @@ describe("C2.1 homepage content", () => {
     expect(principles.map((item) => item.text).join(" ")).not.toMatch(/proficiency|Neo4j|retrieval-augmented/i);
   });
 
-  it("links all seven certificates, including the existing PDF targets", () => {
+  it("keeps all seven badges and links only certificates whose files still exist", () => {
     expect(certifications).toHaveLength(7);
     expect(certifications.map((item) => item.name)).toEqual([
       "Nielsen Norman Group, UX Certified Master",
@@ -97,13 +97,13 @@ describe("C2.1 homepage content", () => {
       "Google Project Management Certificate, Coursera",
       "IBM AI Developer Professional Certificate, Powered by Coursera",
     ]);
-    expect(certifications[0].href).toMatch(/nng-ux-master-certificate-cranley__2__1\.pdf$/);
-    expect(certifications[2].href).toMatch(/certificateluma\.pdf$/);
+    expect(certifications[0].href).toBeNull();
+    expect(certifications[2].href).toBeNull();
     expect(certifications[6].href).toBe(
       "https://www.credly.com/badges/299a8441-6de5-4e1d-84a8-7a097de058a2/public_url",
     );
     for (const item of certifications) {
-      expect(item.href.startsWith("https://")).toBe(true);
+      if (item.href) expect(item.href.startsWith("https://")).toBe(true);
       expect(item.image.startsWith("/images/certs/")).toBe(true);
     }
   });

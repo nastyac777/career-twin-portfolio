@@ -1,5 +1,7 @@
 ---
+import CaseCard from "../../components/site/CaseCard.astro";
 import Base from "../../layouts/Base.astro";
+import ImagePreview from "../../components/ui/ImagePreview";
 import Text from "../../components/ui/Text";
 import { axysNodes, type AxysNode, type Mark } from "../../site/axys";
 
@@ -20,13 +22,414 @@ function headingText(node: Extract<AxysNode, { type: "heading" }>): string {
   return node.runs.map((run) => run.text).join("");
 }
 
+const logo = axysNodes[0];
+const title = axysNodes[1];
+const subtitle = axysNodes[2];
+const video = axysNodes[3];
+if (
+  logo?.type !== "image" ||
+  title?.type !== "heading" ||
+  !title.page ||
+  subtitle?.type !== "prose" ||
+  video?.type !== "video"
+) {
+  throw new Error("AXYS hero expects the logo, the title, the subtitle, then the video.");
+}
+
 const sections: Section[] = [];
-for (const node of axysNodes) {
+for (const node of axysNodes.slice(4)) {
   const current = sections.at(-1);
   if (node.type === "heading" && !node.page && current) {
     sections.push({ id: sectionId(headingText(node)), nodes: [node] });
   } else if (current) current.nodes.push(node);
   else sections.push({ id: "opening", nodes: [node] });
+}
+
+function proseText(node: AxysNode): string {
+  return node.type === "prose" ? node.runs.map((run) => run.text).join("") : "";
+}
+
+function isLabel(node: AxysNode | undefined, text: string): boolean {
+  return node?.type === "prose" && node.runs.length === 1 && node.runs[0]?.bold === true && node.runs[0].text === text;
+}
+
+const opening = sections[0];
+const about: string[] = [];
+const domains: string[] = [];
+let overview: "about" | "domains" | "done" = "about";
+if (opening) {
+  const kept: AxysNode[] = [];
+  for (const node of opening.nodes) {
+    if (node.type === "heading") {
+      kept.push(node);
+      continue;
+    }
+    if (isLabel(node, "Working Across Domains")) {
+      overview = "domains";
+      continue;
+    }
+    if (isLabel(node, "Case Study #1")) {
+      overview = "done";
+      continue;
+    }
+    if (overview === "about" && node.type === "prose") about.push(proseText(node));
+    else if (overview === "domains" && node.type === "prose") domains.push(proseText(node));
+    else kept.push(node);
+  }
+  opening.nodes = kept;
+}
+
+function cardBody(section: Section | undefined): string[] {
+  if (!section) return [];
+  return section.nodes.flatMap((node) =>
+    node.type === "prose" && !node.runs.some((run) => run.bold) ? [proseText(node)] : [],
+  );
+}
+
+const architecture = sections.find((section) =>
+  section.nodes.some((node) => node.type === "heading" && headingText(node) === "INFORMATION ARCHITECTURE"),
+);
+const enablement = sections.find((section) =>
+  section.nodes.some((node) => node.type === "heading" && headingText(node) === "ENABLEMENT ECOSYSTEM"),
+);
+const architectureBody = cardBody(architecture);
+const enablementBody = cardBody(enablement);
+if (about.length !== 2 || domains.length !== 3 || architectureBody.length !== 2 || enablementBody.length !== 2) {
+  throw new Error("AXYS overview cards could not find their published copy.");
+}
+const teaserIds = new Set([architecture?.id, enablement?.id]);
+const enablementIndex = sections.indexOf(enablement!);
+const followOn = enablement?.nodes.filter((node) => isLabel(node, "Case Study #1")) ?? [];
+const nextSection = sections[enablementIndex + 1];
+if (nextSection) nextSection.nodes.unshift(...followOn);
+
+const iaHeading = "Information Architecture for a 300+ Page Pharmacy Platform";
+const iaSection = sections.find((section) =>
+  section.nodes.some((node) => node.type === "heading" && headingText(node) === iaHeading),
+);
+const iaBody: string[] = [];
+let researchBody = "";
+let researchOutcome = "";
+let researchImage: { src: string; alt: string } | undefined;
+if (iaSection) {
+  const kept: AxysNode[] = [];
+  let phase: "seek" | "intro" | "research" | "after" = "seek";
+  for (const node of iaSection.nodes) {
+    if (phase === "after") {
+      kept.push(node);
+      continue;
+    }
+    if (phase === "seek") {
+      if (isLabel(node, "Case Study #1")) continue;
+      if (node.type === "heading" && headingText(node) === iaHeading) {
+        phase = "intro";
+        continue;
+      }
+      kept.push(node);
+      continue;
+    }
+    if (phase === "intro") {
+      if (isLabel(node, "1. Research & Team Alignment")) {
+        phase = "research";
+        continue;
+      }
+      if (node.type === "prose") iaBody.push(...proseText(node).split("\n").filter(Boolean));
+      else kept.push(node);
+      continue;
+    }
+    if (node.type === "prose" && node.runs.every((run) => run.bold)) {
+      researchOutcome = proseText(node);
+      continue;
+    }
+    if (node.type === "prose") {
+      researchBody = proseText(node);
+      continue;
+    }
+    if (node.type === "image") {
+      researchImage = { src: node.src, alt: node.alt };
+      phase = "after";
+      continue;
+    }
+    kept.push(node);
+  }
+  iaSection.nodes = kept;
+}
+if (iaBody.length === 0 || !researchBody || !researchOutcome || !researchImage) {
+  throw new Error("AXYS case study 1 could not find the research subsection.");
+}
+
+interface StructureItem {
+  text: string;
+  children?: string[];
+}
+interface StructureCard {
+  id: string;
+  title: string;
+  heading: string;
+  body: string[];
+  items: StructureItem[];
+  image: { src: string; alt: string; clickable: false; place: "below" };
+}
+
+function labelCase(text: string): string {
+  return text
+    .split(" ")
+    .map((word) => (word === "&" ? word : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
+    .join(" ");
+}
+
+let structuringOutcome = "";
+const structureCards: StructureCard[] = [];
+if (iaSection) {
+  const kept: AxysNode[] = [];
+  let phase: "seek" | "cards" | "after" = "seek";
+  let current: StructureCard | undefined;
+  for (const node of iaSection.nodes) {
+    if (phase === "after") {
+      kept.push(node);
+      continue;
+    }
+    if (phase === "seek") {
+      if (isLabel(node, "2. Structuring System")) {
+        phase = "cards";
+        continue;
+      }
+      kept.push(node);
+      continue;
+    }
+    if (isLabel(node, "3. Ideating and Building")) {
+      phase = "after";
+      kept.push(node);
+      continue;
+    }
+    if (node.type === "prose" && node.runs.some((run) => run.bold && run.text.startsWith("Outcome:"))) {
+      structuringOutcome = proseText(node);
+      continue;
+    }
+    if (node.type === "prose" && node.runs.every((run) => run.bold) && proseText(node).includes("\n")) {
+      const [rawTitle, rawHeading] = proseText(node).split("\n");
+      current = {
+        id: sectionId(rawTitle),
+        title: labelCase(rawTitle),
+        heading: rawHeading.trim(),
+        body: [],
+        items: [],
+        image: { src: "", alt: "", clickable: false, place: "below" },
+      };
+      structureCards.push(current);
+      continue;
+    }
+    if (node.type === "list" && current) {
+      current.items = node.items.map((item) => ({
+        text: item.runs.map((run) => run.text).join(""),
+        children: item.children?.map((child) => child.runs.map((run) => run.text).join("")),
+      }));
+      continue;
+    }
+    if (node.type === "image" && current) {
+      current.image = { src: node.src, alt: node.alt, clickable: false, place: "below" };
+      continue;
+    }
+    kept.push(node);
+  }
+  iaSection.nodes = kept;
+}
+if (
+  !structuringOutcome ||
+  structureCards.length !== 3 ||
+  structureCards.some((card) => !card.image.src || card.items.length === 0)
+) {
+  throw new Error("AXYS structuring subsections could not find their published copy.");
+}
+for (const card of structureCards) {
+  if (card.id !== "navigation-hierarchy") {
+    card.body = card.items.map((item) => item.text);
+    card.items = [];
+    continue;
+  }
+  const body: string[] = [];
+  const bullets: StructureItem[] = [];
+  card.heading = "Defining Page Relations & Tiers";
+  for (const item of card.items) {
+    if (item.text === "Page relationships and tiers") {
+      for (const child of item.children ?? []) bullets.push({ text: child });
+      continue;
+    }
+    const stripped = item.text.replace(/^Non-traditional hierarchy:\s*/i, "");
+    body.push(stripped.charAt(0).toUpperCase() + stripped.slice(1));
+    for (const child of item.children ?? []) bullets.push({ text: child });
+  }
+  card.body = body;
+  card.items = bullets;
+}
+
+const ideatingTitles: Record<string, string> = {
+  "VERTICAL SIDE MENU": "Vertical Side Menu",
+  "FLYOUT HORIZONTAL MENU": "Flyout Horizontal Menu",
+  "FINAL RESULT: A TAB-STYLE UI CONTROL AND OVERLAY MENU:": "Final Result: A Tab-Style UI Control and Overlay Menu:",
+};
+interface IdeatingCard {
+  id: string;
+  title: string;
+  body: string[];
+  checks: string[];
+  outcome?: string;
+  image: { src: string; alt: string; clickable: false; place: "below"; wide: true };
+}
+let ideatingBody = "";
+const ideatingCards: IdeatingCard[] = [];
+let caseStudyTwo: AxysNode | undefined;
+if (iaSection) {
+  const kept: AxysNode[] = [];
+  let phase: "seek" | "intro" | "cards" | "done" = "seek";
+  let current: IdeatingCard | undefined;
+  for (const node of iaSection.nodes) {
+    if (phase === "done") {
+      kept.push(node);
+      continue;
+    }
+    if (phase === "seek") {
+      if (isLabel(node, "3. Ideating and Building")) {
+        phase = "intro";
+        continue;
+      }
+      kept.push(node);
+      continue;
+    }
+    if (phase === "intro" && node.type === "prose" && !node.runs.some((run) => run.bold)) {
+      ideatingBody = proseText(node);
+      phase = "cards";
+      continue;
+    }
+    if (phase === "cards" && node.type === "prose" && proseText(node).trim() === "Case Study #2") {
+      caseStudyTwo = node;
+      phase = "done";
+      continue;
+    }
+    if (phase === "cards" && node.type === "prose" && node.runs.some((run) => run.bold)) {
+      const [rawTitle, ...rest] = proseText(node).split("\n");
+      const title = rawTitle.trim();
+      const sentence = rest
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .join(" ");
+      current = {
+        id: sectionId(title),
+        title: ideatingTitles[title] ?? title,
+        body: sentence ? [sentence] : [],
+        checks: [],
+        image: { src: "", alt: "", clickable: false, place: "below", wide: true },
+      };
+      ideatingCards.push(current);
+      continue;
+    }
+    if (phase === "cards" && node.type === "list" && current) {
+      const lines = node.items.map((item) => item.runs.map((run) => run.text).join(""));
+      const outcome = lines.find((line) => line.startsWith("User testing showed"));
+      current.checks = lines
+        .filter((line) => line !== outcome)
+        .map((line) => line.replace(/^Created /, "Served as "));
+      current.outcome = outcome;
+      continue;
+    }
+    if (phase === "cards" && node.type === "image" && current) {
+      current.image = { src: node.src, alt: node.alt, clickable: false, place: "below", wide: true };
+      continue;
+    }
+    kept.push(node);
+  }
+  iaSection.nodes = kept;
+}
+const enablementSection = sections.find((section) =>
+  section.nodes.some((node) => node.type === "heading" && headingText(node) === "Building a Product Enablement Ecosystem"),
+);
+if (caseStudyTwo && enablementSection) enablementSection.nodes.unshift(caseStudyTwo);
+if (!ideatingBody || ideatingCards.length !== 3 || ideatingCards.some((card) => !card.image.src) || !caseStudyTwo) {
+  throw new Error("AXYS ideating section could not find its published copy.");
+}
+
+let caseStudyTitle = "";
+let caseStudyBody = "";
+const featurePoints: { lead: string; rest: string }[] = [];
+const galleryMeta: Record<string, { id: string; title: string }> = {
+  "UXPIN DESIGN SYSTEM": { id: "uxpin-design-system", title: "UXPin Design System" },
+  "GUIDELINES & PATTERNS": { id: "guidelines-patterns", title: "Guidelines & Patterns" },
+  "DEVLEOPER'S DESIGN SYSTEM": { id: "developer-design-system", title: "Developer's Design System" },
+};
+interface GalleryCard {
+  id: string;
+  title: string;
+  body: string;
+  images: { src: string; alt: string }[];
+}
+const galleries: GalleryCard[] = [];
+let gallery: GalleryCard | null = null;
+if (enablementSection) {
+  const kept: AxysNode[] = [];
+  let phase: "label" | "title" | "body" | "features" | "gallery" | "done" = "label";
+  for (const node of enablementSection.nodes) {
+    if (phase === "done") {
+      kept.push(node);
+      continue;
+    }
+    if (phase === "label" && node.type === "prose" && proseText(node).trim() === "Case Study #2") {
+      phase = "title";
+      continue;
+    }
+    if (phase === "title" && node.type === "heading") {
+      caseStudyTitle = headingText(node);
+      phase = "body";
+      continue;
+    }
+    if (phase === "body" && node.type === "prose" && !node.runs.some((run) => run.bold)) {
+      caseStudyBody = proseText(node);
+      phase = "features";
+      continue;
+    }
+    if (phase === "features" && isLabel(node, "KEY FEATURES")) continue;
+    if (phase === "features" && node.type === "list") {
+      featurePoints.push(
+        ...node.items.map((item) => ({
+          lead: item.runs.find((run) => run.bold)?.text ?? "",
+          rest: item.runs
+            .filter((run) => !run.bold)
+            .map((run) => run.text)
+            .join("")
+            .trim(),
+        })),
+      );
+      phase = "gallery";
+      continue;
+    }
+    if (phase === "gallery" && node.type === "prose") {
+      const text = proseText(node);
+      const meta = galleryMeta[text.split("\n")[0].replace(/:\s*$/, "").trim()];
+      if (meta && (!gallery || gallery.images.length === 3)) {
+        if (gallery) galleries.push(gallery);
+        gallery = { ...meta, body: text.split("\n").slice(1).join(" ").trim(), images: [] };
+        continue;
+      }
+    }
+    if (phase === "gallery" && gallery && node.type === "image" && gallery.images.length < 3) {
+      gallery.images.push({ src: node.src, alt: node.alt });
+      continue;
+    }
+    if (phase === "gallery" && gallery && gallery.images.length === 3) galleries.push(gallery);
+    gallery = null;
+    phase = "done";
+    kept.push(node);
+  }
+  if (gallery && gallery.images.length === 3) galleries.push(gallery);
+  enablementSection.nodes = kept;
+}
+if (
+  !caseStudyTitle ||
+  !caseStudyBody ||
+  featurePoints.length !== 6 ||
+  galleries.length !== 3 ||
+  galleries.some((card) => card.images.length !== 3 || !card.body)
+) {
+  throw new Error("AXYS case study 2 could not find its published copy.");
 }
 
 const description =
@@ -35,10 +438,90 @@ const description =
 
 <Base title="AXYS · Nastya Cranley" description={description} header="dark">
   <article class="case">
+    <section class="section case-hero" id="hero" aria-labelledby="hero-title">
+      <div class="container case-hero__inner">
+        <img class="case-hero__logo" src={logo.src} alt={logo.alt} />
+        <Text variant="display" as="h1" id="hero-title">
+          {title.runs.map((run) => run.text)}
+        </Text>
+        <Text variant="body" muted>
+          {
+            subtitle.runs.map((run) =>
+              run.text.split("\n").map((line, lineIndex) => (lineIndex === 0 ? line : <>{" "}<br />{line}</>)),
+            )
+          }{" "}
+        </Text>
+      </div>
+    </section>
     {
-      sections.map((section, index) => (
+      sections.map((section, index) =>
+        teaserIds.has(section.id) ? null : (
         <section class:list={["section", index % 2 === 1 && "section--alt"]} id={section.id} aria-labelledby={`${section.id}-title`}>
           <div class="container stack">
+            {
+              section === iaSection && (
+                <>
+                  <CaseCard id={section.id} title="Case Study #1" heading={iaHeading} body={iaBody} />
+                  <CaseCard
+                    id="research-alignment"
+                    title="Research & Team Alignment"
+                    body={researchBody}
+                    outcome={researchOutcome}
+                    image={researchImage}
+                  />
+                  <CaseCard id="structuring-system" title="Structuring System" outcome={structuringOutcome}>
+                    <div class="case-row case-row--3">
+                      {
+                        structureCards.map((card) => (
+                          <CaseCard
+                            id={card.id}
+                            title={card.title}
+                            heading={card.heading}
+                            body={card.body}
+                            items={card.items}
+                            image={card.image}
+                          />
+                        ))
+                      }
+                    </div>
+                  </CaseCard>
+                  <CaseCard id="ideating" title="Ideating and Building" body={ideatingBody}>
+                    <div class="case-row">
+                      {
+                        ideatingCards.slice(0, 2).map((card) => (
+                          <CaseCard id={card.id} title={card.title} body={card.body} image={card.image} />
+                        ))
+                      }
+                    </div>
+                    <CaseCard
+                      id={ideatingCards[2].id}
+                      title={ideatingCards[2].title}
+                      checks={ideatingCards[2].checks}
+                      outcome={ideatingCards[2].outcome}
+                      image={ideatingCards[2].image}
+                    />
+                  </CaseCard>
+                </>
+              )
+            }
+            {
+              section === enablementSection && (
+                <CaseCard id={section.id} title="Case Study #2" heading={caseStudyTitle} body={caseStudyBody}>
+                  <CaseCard id="key-features" title="Key Features" points={featurePoints} />
+                  {
+                    galleries.map((card) => (
+                      <CaseCard id={card.id} title={card.title} body={card.body}>
+                        <div class="figure-grid figure-grid--3">
+                          {card.images.map((image) => (
+                            <ImagePreview src={image.src} alt={image.alt} client:load />
+                          ))}
+                        </div>
+                      </CaseCard>
+                    ))
+                  }
+                </CaseCard>
+              )
+            }
             {section.nodes.map((node) => {
               if (node.type === "heading") {
                 return (
@@ -60,13 +543,7 @@ const description =
                   />
                 );
               }
-              if (node.type === "video") {
-                return (
-                  <div class="video">
-                    <iframe src={node.src} title={node.title} allow="fullscreen" allowfullscreen loading="lazy" />
-                  </div>
-                );
-              }
+              if (node.type === "video") return null;
               if (node.type === "list") {
                 return (
                   <>
@@ -110,6 +587,28 @@ const description =
                 </>
               );
             })}
+            {
+              section.id === "opening" && (
+                <>
+                  <CaseCard id="about" title="About" body={about} />
+                  <CaseCard id="working-across-domains" title="Working Across Domains" body={domains} />
+                  <div class="case-row">
+                    <CaseCard
+                      id="case-study-1"
+                      title="Case Study #1"
+                      heading="Information Architecture"
+                      body={architectureBody}
+                    />
+                    <CaseCard
+                      id="case-study-2"
+                      title="Case Study #2"
+                      heading="Design Enablement Ecosystem"
+                      body={enablementBody}
+                    />
+                  </div>
+                </>
+              )
+            }
           </div>
         </section>
       ))
@@ -118,6 +617,44 @@ const description =
 </Base>
 
 <style>
+  .case-hero.section {
+    padding-block: var(--space-8);
+    background: url("/images/axys/hero-bg.jpg") center / cover no-repeat;
+  }
+  .case-hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+    text-align: center;
+  }
+  .case-hero__logo {
+    height: 3.5rem;
+    width: auto;
+  }
+  .case-hero__inner :global(.t--display) {
+    max-width: 14em;
+  }
+  .case-hero__inner :global(.t--body) {
+    max-width: 40rem;
+  }
+  .case-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: stretch;
+  }
+  .figure-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .figure-grid :global(astro-island) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
   .figure {
     display: block;
     width: auto;
@@ -126,18 +663,6 @@ const description =
   }
   .figure--full {
     width: 100%;
-  }
-  .video {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-  }
-  .video iframe {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
   }
   ul {
     margin: 0;
@@ -148,5 +673,21 @@ const description =
   }
   li + li {
     margin-top: var(--space-3);
+  }
+  @media (min-width: 48rem) {
+    .case-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .case-row--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .figure-grid--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 56rem) {
+    .case-hero {
+      padding-block: var(--space-7);
+    }
   }
 </style>
