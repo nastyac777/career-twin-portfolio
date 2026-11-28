@@ -339,6 +339,7 @@ describe("/talk page", () => {
     expect(talk.querySelector("title")?.textContent).not.toMatch(/preview/i);
     expect(home.querySelector('meta[name="description"]')?.getAttribute("content")).not.toMatch(/preview/i);
     expect(home.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(home.querySelector('meta[property="og:url"]')).toBeNull();
     expect(readFileSync(path.join(out, "robots.txt"), "utf8")).toBe("User-agent: *\nDisallow: /\n");
     const redirects = readFileSync(path.join(out, "_redirects"), "utf8");
     expect(redirects).toContain("/seagen-new.html /work/seagen 301");

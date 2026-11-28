@@ -15,3 +15,6 @@ export const PREVIEW_BRANCH = "preview";
 
 export const PRODUCTION_URL = "https://career-twin-85b.pages.dev";
 export const PREVIEW_URL = "https://preview.career-twin-85b.pages.dev";
+
+/** Public origin. Keep this identical to PUBLIC_ORIGIN in src/site/release.ts. */
+export const PRODUCTION_ORIGIN = "https://nastya-cranley.com";

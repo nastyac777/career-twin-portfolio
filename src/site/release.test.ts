@@ -14,13 +14,14 @@ describe("public release switch", () => {
     expect(robotsTxt({})).not.toMatch(/Sitemap:/);
     const pub = robotsTxt({ TWIN_RELEASE: "1" });
     expect(pub).toMatch(/Allow: \//);
-    expect(pub).toContain("Sitemap: https://www.nastyacranley.com/sitemap.xml");
+    expect(pub).toContain("Sitemap: https://nastya-cranley.com/sitemap.xml");
   });
 
   it("lists the four public pages and not the gallery", () => {
     const xml = sitemapXml();
     for (const path of PUBLIC_PATHS) expect(xml).toContain(`<loc>${canonicalUrl(path)}</loc>`);
     expect(xml).not.toContain("/gallery");
-    expect(canonicalUrl("/work/seagen")).toBe("https://www.nastyacranley.com/work/seagen");
+    expect(canonicalUrl("/work/seagen")).toBe("https://nastya-cranley.com/work/seagen");
+    expect(canonicalUrl("/")).toBe("https://nastya-cranley.com/");
   });
 });

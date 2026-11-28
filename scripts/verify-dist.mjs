@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
+import { PRODUCTION_ORIGIN } from "./pages-project.mjs";
 
 const root = path.resolve("dist");
 
@@ -63,7 +64,9 @@ export function verifyDist(mode) {
   if (!redirects.includes("/seagen-new.html /work/seagen 301")) fail("Seagen redirect is missing");
   if (!redirects.includes("/axys-systems.html /work/axys 301")) fail("AXYS redirect is missing");
   if (!gallery.includes("noindex")) fail("gallery must stay noindex");
-  if (gallery.includes('rel="canonical"')) fail("gallery must not advertise a canonical URL");
+  if (gallery.includes('rel="canonical"') || gallery.includes('property="og:url"')) {
+    fail("gallery must not advertise a canonical or social URL");
+  }
 
   for (const id of CLAIM_IDS) {
     if (!talk.includes(id)) fail(`talk page is missing approved claim ${id}`);
@@ -86,7 +89,9 @@ export function verifyDist(mode) {
     for (const page of PUBLIC_PAGES) {
       const html = read(page);
       if (!html.includes("noindex")) fail(`${page} is missing noindex`);
-      if (html.includes('rel="canonical"')) fail(`${page} has a canonical URL in a preview build`);
+      if (html.includes('rel="canonical"') || html.includes('property="og:url"')) {
+        fail(`${page} advertises a public URL in a preview build`);
+      }
     }
     if (robots !== "User-agent: *\nDisallow: /\n") fail("preview robots.txt must disallow crawling");
     return;
@@ -94,17 +99,18 @@ export function verifyDist(mode) {
 
   if (mode !== "production") fail(`unknown dist mode ${mode}`);
   const canonicals = {
-    "index.html": "https://www.nastyacranley.com/",
-    "work/seagen/index.html": "https://www.nastyacranley.com/work/seagen",
-    "work/axys/index.html": "https://www.nastyacranley.com/work/axys",
-    "talk/index.html": "https://www.nastyacranley.com/talk",
+    "index.html": `${PRODUCTION_ORIGIN}/`,
+    "work/seagen/index.html": `${PRODUCTION_ORIGIN}/work/seagen`,
+    "work/axys/index.html": `${PRODUCTION_ORIGIN}/work/axys`,
+    "talk/index.html": `${PRODUCTION_ORIGIN}/talk`,
   };
   for (const [page, canonical] of Object.entries(canonicals)) {
     const html = read(page);
     if (html.includes("noindex")) fail(`${page} is still noindex`);
     if (!html.includes(`rel="canonical" href="${canonical}"`)) fail(`${page} canonical is not ${canonical}`);
+    if (!html.includes(`property="og:url" content="${canonical}"`)) fail(`${page} social URL is not ${canonical}`);
   }
-  const expectedRobots = "User-agent: *\nAllow: /\nSitemap: https://www.nastyacranley.com/sitemap.xml\n";
+  const expectedRobots = `User-agent: *\nAllow: /\nSitemap: ${PRODUCTION_ORIGIN}/sitemap.xml\n`;
   if (robots !== expectedRobots) fail("production robots.txt is not the public policy");
   const sitemap = read("sitemap.xml");
   for (const loc of Object.values(canonicals)) {

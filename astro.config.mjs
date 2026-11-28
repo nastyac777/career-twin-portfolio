@@ -3,10 +3,9 @@ import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 
 // Astro: site structure, pages, SEO. React: interactive islands (chat, evidence drawer).
-// Cloudflare is the intended hosting target (roadmap D26, provisional). No adapter is
-// installed yet: nothing is deployed, and the adapter is chosen with the deployment ADR.
+// Static Cloudflare Pages upload. No adapter, and wrangler.jsonc is not deployed.
 export default defineConfig({
-  site: "https://www.nastyacranley.com",
+  site: "https://nastya-cranley.com",
   integrations: [react()],
   devToolbar: { enabled: false },
   vite: {

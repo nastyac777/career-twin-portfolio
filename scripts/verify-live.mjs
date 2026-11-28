@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { PRODUCTION_ORIGIN } from "./pages-project.mjs";
 
 const CLAIM_IDS = [
   "CLM-003",
@@ -75,26 +76,31 @@ export function verifyLive(base, mode) {
 
   if (mode === "preview") {
     if (!home.includes("noindex")) fail("preview homepage is indexable");
-    if (home.includes('rel="canonical"')) fail("preview homepage has a canonical URL");
+    if (home.includes('rel="canonical"') || home.includes('property="og:url"')) {
+      fail("preview homepage advertises a public URL");
+    }
     if (!robots.includes("Disallow: /")) fail("preview robots.txt does not disallow crawling");
     console.log(`Preview is noindex at ${origin}`);
     return;
   }
 
-  if (!home.includes('rel="canonical" href="https://www.nastyacranley.com/"')) {
+  if (!home.includes(`rel="canonical" href="${PRODUCTION_ORIGIN}/"`)) {
     fail("production homepage canonical is missing");
   }
+  if (!home.includes(`property="og:url" content="${PRODUCTION_ORIGIN}/"`)) {
+    fail("production homepage social URL is missing");
+  }
   if (home.includes("noindex")) fail("production homepage is still noindex");
-  if (!robots.includes("Allow: /") || !robots.includes("https://www.nastyacranley.com/sitemap.xml")) {
+  if (!robots.includes("Allow: /") || !robots.includes(`${PRODUCTION_ORIGIN}/sitemap.xml`)) {
     fail("production robots.txt is not the public policy");
   }
   const sitemap = get(`${origin}/sitemap.xml`);
   if (sitemap.includes("/gallery")) fail("live sitemap includes the gallery");
   for (const loc of [
-    "https://www.nastyacranley.com/",
-    "https://www.nastyacranley.com/work/seagen",
-    "https://www.nastyacranley.com/work/axys",
-    "https://www.nastyacranley.com/talk",
+    `${PRODUCTION_ORIGIN}/`,
+    `${PRODUCTION_ORIGIN}/work/seagen`,
+    `${PRODUCTION_ORIGIN}/work/axys`,
+    `${PRODUCTION_ORIGIN}/talk`,
   ]) {
     if (!sitemap.includes(loc)) fail(`live sitemap is missing ${loc}`);
   }

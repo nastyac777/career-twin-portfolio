@@ -1,5 +1,5 @@
 /** Public origin for V1. Preview builds do not advertise this host as indexable. */
-export const PUBLIC_ORIGIN = "https://www.nastyacranley.com";
+export const PUBLIC_ORIGIN = "https://nastya-cranley.com";
 
 /** Visitor pages. The component gallery stays out of the sitemap. */
 export const PUBLIC_PATHS = ["/", "/work/seagen", "/work/axys", "/talk"] as const;

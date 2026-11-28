@@ -13,7 +13,7 @@ A deployment is not automatic. Run one of the commands below only after the owne
 | Command | `npm run deploy:preview` | `npm run deploy:production` |
 | Build | `TWIN_RELEASE` unset | `TWIN_RELEASE=1` |
 | Pages branch | `preview` | `main` |
-| Address | https://preview.career-twin-85b.pages.dev | https://career-twin-85b.pages.dev and www.nastyacranley.com |
+| Address | https://preview.career-twin-85b.pages.dev | https://nastya-cranley.com |
 | Search | noindex, robots disallow | public pages indexable; gallery stays noindex |
 
 `main` is the Pages production branch. A deployment to `main` replaces the live site. The preview command refuses to upload to `main`. It rebuilds without `TWIN_RELEASE` and uploads only to the `preview` branch, which Cloudflare serves on its own alias.
@@ -35,13 +35,13 @@ The production command builds with `TWIN_RELEASE=1`, checks canonical URLs for `
 
 `npm run deploy:preview` returns the preview alias above. That address is publicly reachable. It is not access-protected, and it does not replace production.
 
-## Domain and email
+## Domain
 
-The domain stays on GoDaddy nameservers (`ns11.domaincontrol.com` and `ns12.domaincontrol.com`). Do not transfer the domain or change nameservers.
+The public site is https://nastya-cranley.com. `www.nastya-cranley.com` redirects permanently to that address. The zone is on this Cloudflare account. Pages creates the website DNS records when the custom domain is attached.
 
-Mail uses the apex MX records `10 mailstore1.secureserver.net` and `0 smtp.secureserver.net`. Leave MX, and any SPF, DKIM, or DMARC records, unchanged. Those mail records are separate from the website address. Do not replace the apex A record as part of publishing www.
+Do not change `nastyacranley.com` or `elyshub.com`. The older domain still hosts its own mail at GoDaddy. Leave its nameservers, address record, and MX records alone.
 
-The website's public host is `www`. Its web record is the only one a publication should change, and only from the CNAME target Cloudflare Pages shows for this project. The current Pages target is `career-twin-85b.pages.dev`.
+Canonical URLs, the sitemap, and social metadata use `https://nastya-cranley.com`. The approved claims bundle is not edited during a domain release. Its citations still name the older portfolio addresses.
 
 ## What stays off
 
