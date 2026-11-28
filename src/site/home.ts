@@ -107,8 +107,7 @@ export const certifications = [
   {
     id: "nng",
     name: "Nielsen Norman Group, UX Certified Master",
-    /** The Weebly PDF is gone and is not in this repo. The badge stays, with no link. */
-    href: null,
+    href: "/certificates/nng-ux-master.pdf",
     image: "/images/certs/nng-ux-master.png",
   },
   {
@@ -120,7 +119,7 @@ export const certifications = [
   {
     id: "luma",
     name: "LUMA Institute Certified Practitioner",
-    href: null,
+    href: "/certificates/luma-practitioner.pdf",
     image: "/images/certs/luma-practitioner.png",
   },
   {

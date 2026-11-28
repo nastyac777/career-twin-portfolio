@@ -48,27 +48,17 @@ const certFit = {
         {
           certifications.map((item) => (
             <li>
-              {
-                item.href ? (
-                  <a
-                    class="cert"
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${item.name} (opens in a new tab)`}
-                  >
-                    <div class="cert__box" style={`--cert-fit: ${certFit[item.id]}`}>
-                      <img src={item.image} alt="" />
-                    </div>
-                  </a>
-                ) : (
-                  <div class="cert">
-                    <div class="cert__box" style={`--cert-fit: ${certFit[item.id]}`}>
-                      <img src={item.image} alt={item.name} />
-                    </div>
-                  </div>
-                )
-              }
+              <a
+                class="cert"
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${item.name} (opens in a new tab)`}
+              >
+                <div class="cert__box" style={`--cert-fit: ${certFit[item.id]}`}>
+                  <img src={item.image} alt="" />
+                </div>
+              </a>
             </li>
           ))
         }

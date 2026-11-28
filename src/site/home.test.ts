@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { LINKEDIN_URL } from "./site";
 import {
@@ -86,7 +88,7 @@ describe("C2.1 homepage content", () => {
     expect(principles.map((item) => item.text).join(" ")).not.toMatch(/proficiency|Neo4j|retrieval-augmented/i);
   });
 
-  it("keeps all seven badges and links only certificates whose files still exist", () => {
+  it("keeps all seven badges and links each one to its certificate", () => {
     expect(certifications).toHaveLength(7);
     expect(certifications.map((item) => item.name)).toEqual([
       "Nielsen Norman Group, UX Certified Master",
@@ -97,14 +99,17 @@ describe("C2.1 homepage content", () => {
       "Google Project Management Certificate, Coursera",
       "IBM AI Developer Professional Certificate, Powered by Coursera",
     ]);
-    expect(certifications[0].href).toBeNull();
-    expect(certifications[2].href).toBeNull();
+    expect(certifications[0].href).toBe("/certificates/nng-ux-master.pdf");
+    expect(certifications[2].href).toBe("/certificates/luma-practitioner.pdf");
     expect(certifications[6].href).toBe(
       "https://www.credly.com/badges/299a8441-6de5-4e1d-84a8-7a097de058a2/public_url",
     );
     for (const item of certifications) {
-      if (item.href) expect(item.href.startsWith("https://")).toBe(true);
+      expect(item.href?.startsWith("https://") || item.href?.startsWith("/certificates/")).toBe(true);
       expect(item.image.startsWith("/images/certs/")).toBe(true);
+      if (item.href?.startsWith("/certificates/")) {
+        expect(existsSync(path.join(process.cwd(), "public", item.href))).toBe(true);
+      }
     }
   });
 

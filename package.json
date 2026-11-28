@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Career Digital Twin public application (MVP 1). Local workspace. Chat uses the approved public claims bundle. Not deployed.",
+  "description": "Career Digital Twin public application (MVP 1). Chat uses the approved public claims bundle.",
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
@@ -11,7 +11,9 @@
     "check": "ASTRO_TELEMETRY_DISABLED=1 astro check",
     "test": "vitest run",
     "test:watch": "vitest",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "deploy:preview": "node scripts/deploy-pages.mjs preview",
+    "deploy:production": "node scripts/deploy-pages.mjs production"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",

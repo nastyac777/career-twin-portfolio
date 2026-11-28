@@ -1,6 +1,6 @@
 # career-twin
 
-Public application for the Career Digital Twin (project P-005, MVP 1). **Local workspace only.** Not deployed. No remote exists yet.
+Public application for the Career Digital Twin (project P-005, MVP 1). Publishing and preview deploys are in [docs/RELEASE.md](docs/RELEASE.md).
 
 The local chat answers from the approved public bundle (`src/content/registry-bundle.json`, version `b1-72c4df500550`, 14 claims). Homepage copy is still mockup text. The component gallery still uses the labeled synthetic fixture so it can show a verified claim. The product plan and the agent specification live in the private `nastya-os` workspace: `plans/MVP-PLAN.md` and `docs/engineering/SPEC-TWIN-001-agent.md`.
 
@@ -19,7 +19,7 @@ Pages: `/` (landing and Twin chat), `/gallery` (every component in its states).
 ## Stack (Astro and TypeScript are provisional, decision D26)
 
 - **Astro:** site structure, pages, SEO. **React:** the chat, evidence drawer, and other dynamic components. **TypeScript** throughout.
-- No Cloudflare adapter yet. Hosting is the intended target but nothing is configured or deployed.
+- Static hosting is Cloudflare Pages. Do not deploy `wrangler.jsonc`; that file is the unused Worker configuration.
 
 ## Layout
 
@@ -38,4 +38,4 @@ Pages: `/` (landing and Twin chat), `/gallery` (every component in its states).
 
 ## Not built yet
 
-Playwright and axe checks, CI, secret scanning, and Cloudflare deployment. `src/worker/index.ts` is the production-shaped entry and `wrangler.jsonc` points it at the static build. Local runtime checks use `wrangler.local.jsonc`, which omits the Workers AI binding. Neither config has been deployed. `/talk` uses the scripted agent unless the server environment sets `TWIN_AI=1`. The browser does not receive an API token or an account id. The approved bundle has not been deployed.
+Playwright and axe checks, CI, and secret scanning. `src/worker/index.ts` and `wrangler.jsonc` are the unused Worker path, including Workers AI and a Durable Object. Do not run `wrangler deploy`. `/talk` uses the scripted agent unless the build environment sets `TWIN_AI=1`. The browser does not receive an API token or an account id.

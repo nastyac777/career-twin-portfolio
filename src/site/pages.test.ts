@@ -162,10 +162,10 @@ describe("home page", () => {
     expect(home.querySelector("#axys-title")?.parentElement?.textContent).not.toMatch(/not published yet/);
     expect(home.querySelector('a[href="/work/seagen"]')?.textContent).toMatch(/View Work/);
     expect(home.querySelector('a[href="/work/axys"]')?.textContent).toMatch(/View Work/);
-    expect(home.querySelectorAll("#certifications a")).toHaveLength(5);
+    expect(home.querySelectorAll("#certifications a")).toHaveLength(7);
     expect(home.querySelector('#certifications a[href*="nastyacranley.com/uploads"]')).toBeNull();
-    expect(home.querySelector('#certifications img[alt="Nielsen Norman Group, UX Certified Master"]')).not.toBeNull();
-    expect(home.querySelector('#certifications img[alt="LUMA Institute Certified Practitioner"]')).not.toBeNull();
+    expect(home.querySelector('#certifications a[href="/certificates/nng-ux-master.pdf"]')).not.toBeNull();
+    expect(home.querySelector('#certifications a[href="/certificates/luma-practitioner.pdf"]')).not.toBeNull();
     expect([...home.querySelectorAll("#testimonials img")].map((img) => img.getAttribute("src"))).toEqual([
       "/images/people/ev-kara.png",
       "/images/people/judith-baker.png",
