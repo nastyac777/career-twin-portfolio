@@ -37,11 +37,11 @@ The production command builds with `TWIN_RELEASE=1`, checks canonical URLs for `
 
 ## Domain
 
-The public site is https://nastya-cranley.com. `www.nastya-cranley.com` redirects permanently to that address. The zone is on this Cloudflare account. Pages creates the website DNS records when the custom domain is attached.
+The public site is https://nastya-cranley.com. `www.nastya-cranley.com` redirects permanently to that address and is the address for new resumes. The zone is on this Cloudflare account.
 
-Do not change `nastyacranley.com` or `elyshub.com`. The older domain still hosts its own mail at GoDaddy. Leave its nameservers, address record, and MX records alone.
+`www.nastyacranley.com` is retired. Its homepage permanently redirects to https://nastya-cranley.com/. On November 29, 2026 the owner decided that old paths on that domain do not need to redirect. Mail for `nastyacranley.com` stays at GoDaddy. Leave its nameservers, address record, and MX records alone. Do not change `elyshub.com`.
 
-Canonical URLs, the sitemap, and social metadata use `https://nastya-cranley.com`. The approved claims bundle is not edited during a domain release. Its citations still name the older portfolio addresses.
+Canonical URLs, the sitemap, and social metadata use `https://nastya-cranley.com`. The approved claims bundle is not edited during a domain release. Its citations still name the older portfolio addresses. The MVP 1 closeout is in the private planning workspace at `archive/MVP1-RELEASE.md`. MVP 2 is on hold.
 
 ## What stays off
 
